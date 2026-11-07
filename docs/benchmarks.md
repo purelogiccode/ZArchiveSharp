@@ -25,7 +25,7 @@ rows dominate); the full 71-benchmark suite takes ~30 minutes.
 
 ## Benchmark Suite
 
-71 benchmarks across seven classes (all `[MemoryDiagnoser]`,
+84 benchmarks across eight classes (all `[MemoryDiagnoser]`,
 `MinIterationCount(5)`/`MaxIterationCount(20)`):
 
 ### ZstdCompressBenchmarks
@@ -48,6 +48,24 @@ Decoding the same payload kinds — five decode benchmarks.
 ### ZarArchiveBenchmarks
 
 End-to-end container operations: pack and extract of a 4 × 64 KiB file tree.
+
+### ZarReaderBenchmarks
+
+Reader-side container paths over a mixed archive (compressed text, incompressible
+random blocks, nested directories and a 17-block file that crosses the
+16-entry offset-record boundary):
+
+- open cost from `byte[]`, `Stream` and a path;
+- mount-style tree enumeration with the node-handle API;
+- `LookUp` and whole-file `ReadFile`;
+- 4 KiB random reads in one block and across block boundaries;
+- a multi-offset-record read with a cold one-block cache;
+- sequential `OpenRead` and random `EntryStream` seeks;
+- pipeline extraction with `MaxDegreeOfParallelism` 1 vs 4.
+
+The extract rows include writing the files and the cleanup that follows each
+iteration; compare them with each other, not with the in-memory
+`ZarArchiveBenchmarks.Extract_4x64k` row.
 
 ### ZarBlockHotPathBenchmarks
 
@@ -92,6 +110,33 @@ net10.0, Release, x64 (indicative — rerun on your hardware):
 | Decode (all payloads) | — | ~860 MB/s |
 | Pack 4 × 64 KiB tree | 869 µs | — |
 | Extract 4 × 64 KiB tree | 310 µs | — |
+
+### Reader baseline (2026-11-07)
+
+AMD Ryzen 9 7900, .NET SDK 10.0.301, Runtime .NET 10.0.14, Release, x64,
+`--job short` (3 warmup / 3 measured iterations; indicative only). The fixture
+is the mixed archive described above (5 files, 21 data blocks, 4.07 MiB
+default block cache).
+
+| Benchmark | Mean | Allocated |
+|-----------|------|-----------|
+| `Open_ByteArray` | 125.5 µs | 4.01 MB |
+| `Open_Stream` | 245.3 µs | 4.01 MB |
+| `Open_Path` | 630.5 µs | 4.07 MB |
+| `Enumerate_MountTree` | 185.0 µs | 4.01 MB |
+| `LookUp_All` | 412.6 µs | 4.01 MB |
+| `ReadFile_All` | 2.72 ms | 6.70 MB |
+| `ReadRandom_4K` (64 reads, warm) | 535.6 µs | 4.08 MB |
+| `ReadRandom_CrossBlock` (64 reads) | 309.2 µs | 4.14 MB |
+| `ReadRandom_MultiRecord_ColdCache` (64 reads, 1-block cache) | 5.53 ms | 4.09 MB |
+| `OpenRead_Sequential` | 338.8 µs | 4.08 MB |
+| `EntryStream_SeekRandom` (64 seeks) | 273.0 µs | 4.07 MB |
+| `Extract_Pipeline_Sequential` | 9.09 ms | 5.45 MB |
+| `Extract_Pipeline_Parallel` (4 workers) | 7.13 ms | 5.46 MB |
+
+The fixed ~4 MB allocation floor in every open row is the default 64 × 64 KiB
+block cache (`ZArchiveReaderOptions.CacheBlockCount`); use a smaller cache for
+memory-constrained mounts.
 
 ## Block-Size Proof (64 KiB)
 

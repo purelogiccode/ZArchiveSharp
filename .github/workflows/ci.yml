@@ -43,9 +43,31 @@ jobs:
       - name: Test
         run: dotnet test --no-build --configuration Release --verbosity normal
 
+  fuzz-smoke:
+    name: fuzz-smoke (linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore fuzz project
+        run: dotnet restore ZArchiveSharp.Fuzz/ZArchiveSharp.Fuzz.csproj
+
+      - name: Mutation fuzz (2 minutes)
+        run: >-
+          dotnet run --project ZArchiveSharp.Fuzz/ZArchiveSharp.Fuzz.csproj
+          -c Release -- --seconds 120 --seed 20261107
+
   pack:
     runs-on: ubuntu-latest
-    needs: build-and-test
+    needs: [build-and-test, fuzz-smoke]
     steps:
       - uses: actions/checkout@v4
         with:

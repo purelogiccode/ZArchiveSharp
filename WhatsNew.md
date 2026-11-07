@@ -1,3 +1,26 @@
+# What's New (unreleased)
+
+**ZAR decode fuzzing and reader benchmarks.**
+
+- **`ZArchiveSharp.Fuzz`** — a deterministic mutation fuzzer for the ZAR
+  reader, mount API, entry streams and extractor. It starts from synthetic
+  mixed, long-name and dictionary/checksum archives, mutates bytes and
+  structure (bit flips, truncation, appends, zero/splice ranges, footer/tree
+  patches), and fails on undocumented exceptions, hangs, overload
+  disagreements or mismatched open-failure codes. CI runs a 120-second
+  `fuzz-smoke` pass with a fixed seed.
+- **`ZarReaderBenchmarks`** — open (byte[]/stream/path), mount enumeration,
+  random single/cross-block and cold-cache reads, entry streams, and
+  sequential vs parallel extraction. Baselines are recorded in
+  `docs/benchmarks.md`.
+- **Hardening found by the fuzzer** — extraction now rejects entry names that
+  contain control characters (including NUL) as unsafe before any host path
+  API sees them, and `EnsureWithinRoot` maps an invalid host path to the
+  documented corrupt-archive `InvalidOperationException` instead of leaking
+  `ArgumentException`.
+- **Reports** — 16,385 seeded iterations with zero failures in a local
+  120-second run (fixed seed `20261107`).
+
 # What's New in v1.4.0
 
 **Versioning:** package versions derive from git tags via MinVer

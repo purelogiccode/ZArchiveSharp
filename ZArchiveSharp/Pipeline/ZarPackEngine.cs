@@ -72,7 +72,7 @@ public static class ZarPackEngine
         var directory = Path.GetDirectoryName(path) ?? "";
         var stem = Path.GetFileNameWithoutExtension(path);
         var extension = Path.GetExtension(path);
-        for (var counter = 1;; counter++)
+        for (var counter = 1; ; counter++)
         {
             var candidate = Path.Combine(directory, $"{stem}_{counter}{extension}");
             if (!PathExists(candidate))
@@ -95,7 +95,7 @@ public static class ZarPackEngine
         // compounding suffixes (out_1_1.zar).
         const int attemptsAllowed = 256;
         var requested = path;
-        for (var attempt = 0;; attempt++)
+        for (var attempt = 0; ; attempt++)
         {
             try
             {
@@ -129,7 +129,7 @@ public static class ZarPackEngine
         // compounding suffixes (game_1_1).
         const int attemptsAllowed = 256;
         var requested = wantedPath;
-        for (var attempt = 0;; attempt++)
+        for (var attempt = 0; ; attempt++)
         {
             var target = ResolveOutputPath(wantedPath, policy);
             if (target is null)
@@ -670,6 +670,7 @@ public static class ZarPackEngine
     {
         if (name.Length == 0 || name is "." or ".."
                              || name.Contains('/') || name.Contains('\\')
+                             || name.Any(char.IsControl)
                              || Path.IsPathRooted(name)
                              || (name.Length >= 2 && name[1] == ':' && char.IsAsciiLetter(name[0]))
                              || IsReservedDeviceName(name))
@@ -706,7 +707,20 @@ public static class ZarPackEngine
             root += Path.DirectorySeparatorChar;
         }
 
-        var full = Path.GetFullPath(outPath);
+        string full;
+        try
+        {
+            full = Path.GetFullPath(outPath);
+        }
+        catch (ArgumentException ex)
+        {
+            // A crafted name table can carry NUL or other characters the host
+            // path APIs reject. Treat it as a corrupt-archive input error, not
+            // as an unhandled argument bug.
+            throw new InvalidOperationException(
+                $"Archive entry name is not a valid path: '{outPath}'.", ex);
+        }
+
         var comparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;

@@ -90,6 +90,7 @@ public sealed class ExtractionZipSlipTests : IDisposable
     [InlineData("CON")]
     [InlineData("NUL.txt")]
     [InlineData("lpt1")]
+    [InlineData("bad\0name.txt")]
     public void UnsafeEntryNames_AreRejected(string name)
     {
         var zar = BuildArchive(w =>

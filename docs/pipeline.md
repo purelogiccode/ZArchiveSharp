@@ -203,9 +203,9 @@ never extract over each other.
 
 `ZarPackEngine` treats archive entry names as untrusted:
 
-- names must be single plain components — `..`, separators, rooted or
-  drive-qualified paths, and Windows reserved device names are rejected
-  (`InvalidOperationException`);
+- names must be single plain components — `..`, separators, control
+  characters (including NUL), rooted or drive-qualified paths, and Windows
+  reserved device names are rejected (`InvalidOperationException`);
 - the resolved destination path is re-validated against the extraction root
   (zip-slip defense in depth);
 - nesting deeper than `ZarPackEngine.MaxExtractDepth` (1024) fails catchably

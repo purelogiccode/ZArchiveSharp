@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZArchiveSharp.Cli", "ZArchi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZArchiveSharp.CliBattleTests", "ZArchiveSharp.CliBattleTests\ZArchiveSharp.CliBattleTests.csproj", "{EB2C445B-4229-4242-8079-504382312A4E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZArchiveSharp.Fuzz", "ZArchiveSharp.Fuzz\ZArchiveSharp.Fuzz.csproj", "{325B5BF9-9446-48CA-97E2-8B4E20D2B813}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,6 +85,18 @@ Global
 		{EB2C445B-4229-4242-8079-504382312A4E}.Release|x64.Build.0 = Release|Any CPU
 		{EB2C445B-4229-4242-8079-504382312A4E}.Release|x86.ActiveCfg = Release|Any CPU
 		{EB2C445B-4229-4242-8079-504382312A4E}.Release|x86.Build.0 = Release|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Debug|x64.Build.0 = Debug|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Debug|x86.Build.0 = Debug|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Release|Any CPU.Build.0 = Release|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Release|x64.ActiveCfg = Release|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Release|x64.Build.0 = Release|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Release|x86.ActiveCfg = Release|Any CPU
+		{325B5BF9-9446-48CA-97E2-8B4E20D2B813}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
