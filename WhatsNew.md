@@ -20,6 +20,12 @@
   `ArgumentException`.
 - **Reports** — 16,385 seeded iterations with zero failures in a local
   120-second run (fixed seed `20261107`).
+- **Actionable bug reports** — expected user, usage, input and environment
+  failures (invalid option values, too many paths, non-zstd input, existing
+  outputs, missing dictionaries, cancellation) are tagged and kept out of the
+  bug-report API. They stay visible on the console; only unexpected defects
+  are uploaded, so reports like the invalid `--level`/`Too many paths`/
+  `Bad zstd magic` entries no longer become issues.
 
 # What's New in v1.4.0
 

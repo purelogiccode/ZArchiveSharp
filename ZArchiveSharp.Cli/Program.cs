@@ -134,7 +134,7 @@ public static class Program
                     if (!int.TryParse(jobsRaw, System.Globalization.NumberStyles.Integer,
                             System.Globalization.CultureInfo.InvariantCulture, out var j) || j < 1)
                     {
-                        CliLog.Err($"Error: invalid --jobs '{jobsRaw}' (expected a positive integer).");
+                        CliLog.UserError($"Error: invalid --jobs '{jobsRaw}' (expected a positive integer).");
                         return ZarchiveCli.BadUsage;
                     }
 
@@ -158,7 +158,7 @@ public static class Program
                     if (!int.TryParse(levelRaw, System.Globalization.NumberStyles.Integer,
                             System.Globalization.CultureInfo.InvariantCulture, out var lv) || lv < 1 || lv > 22)
                     {
-                        CliLog.Err($"Error: invalid --level '{levelRaw}' (expected 1-22).");
+                        CliLog.UserError($"Error: invalid --level '{levelRaw}' (expected 1-22).");
                         return ZarchiveCli.BadUsage;
                     }
 
@@ -249,7 +249,7 @@ public static class Program
                     if (args[i].StartsWith('-') && args[i].Length > 1
                         && !InSubcommandArguments(positional, firstPositionalEligible))
                     {
-                        CliLog.Err($"Error: unknown option '{args[i]}'.");
+                        CliLog.UserError($"Error: unknown option '{args[i]}'.");
                         return ZarchiveCli.BadUsage;
                     }
 
@@ -282,7 +282,7 @@ public static class Program
         // flags), so fail loud instead.
         if (isoPath is not null && batch)
         {
-            CliLog.Err("Error: --iso cannot be combined with --batch (--batch takes an input directory).");
+            CliLog.UserError("Error: --iso cannot be combined with --batch (--batch takes an input directory).");
             return ZarchiveCli.BadUsage;
         }
 
@@ -325,7 +325,7 @@ public static class Program
                     // Without an input path the output would be dispatched as
                     // the input (e.g. `zar -o game.zar` would extract it or
                     // pack it): fail loud instead of running the wrong op.
-                    CliLog.Err($"Error: missing input path (expected: {ProgramName} [options] [input] [output]).");
+                    CliLog.UserError($"Error: missing input path (expected: {ProgramName} [options] [input] [output]).");
                     return ZarchiveCli.BadUsage;
                 }
 
@@ -367,7 +367,7 @@ public static class Program
         };
         if (collisionPolicy == null)
         {
-            CliLog.Err(
+            CliLog.UserError(
                 $"Error: invalid --policy '{policy}' (expected fail, skip, overwrite, auto-rename).");
             return ZarchiveCli.BadUsage;
         }
@@ -422,7 +422,7 @@ public static class Program
 
         if (stdoutFlag)
         {
-            CliLog.Err(
+            CliLog.UserError(
                 $"Error: --stdout is only supported with the '{ProgramName} zstd' and '{ProgramName} seekable' subcommands.");
             return ZarchiveCli.BadUsage;
         }
@@ -432,7 +432,7 @@ public static class Program
         {
             if (!ZarProcessModes.TryParse(modeRaw, out processMode))
             {
-                CliLog.Err(
+                CliLog.UserError(
                     $"Error: invalid --mode '{modeRaw}' (expected auto, extract-archive, extract-iso, compress).");
                 return ZarchiveCli.BadUsage;
             }
@@ -449,7 +449,7 @@ public static class Program
         {
             if (modeRaw != null)
             {
-                CliLog.Err("Error: --mode is only supported with --batch.");
+                CliLog.UserError("Error: --mode is only supported with --batch.");
                 return ZarchiveCli.BadUsage;
             }
 
@@ -460,13 +460,13 @@ public static class Program
 
             if (deleteSource)
             {
-                CliLog.Err("Error: --delete-source is only supported with --batch.");
+                CliLog.UserError("Error: --delete-source is only supported with --batch.");
                 return ZarchiveCli.BadUsage;
             }
 
             if (sevenZipRaw != null)
             {
-                CliLog.Err("Error: --seven-zip is only supported with --batch.");
+                CliLog.UserError("Error: --seven-zip is only supported with --batch.");
                 return ZarchiveCli.BadUsage;
             }
         }
@@ -526,7 +526,7 @@ public static class Program
     /// </summary>
     private static int RejectNonBatchPolicy(string policy)
     {
-        CliLog.Err($"Error: --policy {policy} is only supported with --batch.");
+        CliLog.UserError($"Error: --policy {policy} is only supported with --batch.");
         return ZarchiveCli.BadUsage;
     }
 
@@ -644,7 +644,7 @@ public static class Program
     {
         if (index + 1 >= args.Length || IsKnownGlobalOption(args[index + 1]))
         {
-            CliLog.Err($"Error: missing value for {option} (expected {expected}).");
+            CliLog.UserError($"Error: missing value for {option} (expected {expected}).");
             value = string.Empty;
             return false;
         }
@@ -671,7 +671,7 @@ public static class Program
                 defaultLevel: level, defaultDictPath: dictPath, defaultChecksum: checksumOverride ?? false,
                 defaultQuiet: quiet, defaultStdout: stdoutFlag))
         {
-            CliLog.Err($"Error: {parseError}");
+            CliLog.UserError($"Error: {parseError}");
             CliLog.InfoToStderr(WithProgramName(ZstdCli.UsageText));
             return ZarchiveCli.BadUsage;
         }
@@ -682,7 +682,7 @@ public static class Program
         // a decompression run.
         if (checksumOverride == true && job is { Compress: false, ShowHelp: false })
         {
-            CliLog.Err("Error: --check is only supported when compressing (-c).");
+            CliLog.UserError("Error: --check is only supported when compressing (-c).");
             CliLog.InfoToStderr(WithProgramName(ZstdCli.UsageText));
             return ZarchiveCli.BadUsage;
         }
@@ -710,7 +710,7 @@ public static class Program
         try
         {
             return ZstdCli.RunAsync(job, Console.OpenStandardInput(), Console.OpenStandardOutput(),
-                log, CliLog.Err, cts.Token).GetAwaiter().GetResult();
+                log, CliLog.UserError, cts.Token).GetAwaiter().GetResult();
         }
         catch (OperationCanceledException)
         {
@@ -732,7 +732,7 @@ public static class Program
         // this subcommand is a usage error, not a silent ignore.
         if (dictPath != null)
         {
-            CliLog.Err(
+            CliLog.UserError(
                 $"Error: --dict is not supported with '{ProgramName} seekable' (seekable frames carry no dictionary).");
             return ZarchiveCli.BadUsage;
         }
@@ -741,7 +741,7 @@ public static class Program
                 defaultLevel: levelExplicit ? globalLevel : 3, defaultChecksum: checksumOverride,
                 defaultQuiet: quiet, defaultStdout: stdoutFlag))
         {
-            CliLog.Err($"Error: {parseError}");
+            CliLog.UserError($"Error: {parseError}");
             CliLog.InfoToStderr(WithProgramName(SeekableCli.UsageText));
             return ZarchiveCli.BadUsage;
         }
@@ -755,7 +755,7 @@ public static class Program
         {
             if (checksumOverride.HasValue && job.Command != SeekableCli.SeekableCommand.Compress)
             {
-                CliLog.Err(
+                CliLog.UserError(
                     $"Error: option {checksumOption ?? "--check"} is only supported with 'seekable compress'.");
                 CliLog.InfoToStderr(WithProgramName(SeekableCli.UsageText));
                 return ZarchiveCli.BadUsage;
@@ -763,7 +763,7 @@ public static class Program
 
             if (stdoutFlag && job.Command == SeekableCli.SeekableCommand.List)
             {
-                CliLog.Err(
+                CliLog.UserError(
                     "Error: option --stdout is only supported with 'seekable compress' or 'seekable decompress' (list always writes to stdout).");
                 CliLog.InfoToStderr(WithProgramName(SeekableCli.UsageText));
                 return ZarchiveCli.BadUsage;
@@ -771,7 +771,7 @@ public static class Program
 
             if (levelExplicit && job.Command != SeekableCli.SeekableCommand.Compress)
             {
-                CliLog.Err(
+                CliLog.UserError(
                     $"Error: option {levelOption ?? "--level"} is only supported with 'seekable compress'.");
                 CliLog.InfoToStderr(WithProgramName(SeekableCli.UsageText));
                 return ZarchiveCli.BadUsage;
@@ -803,7 +803,7 @@ public static class Program
         try
         {
             return SeekableCli.RunAsync(parsed, Console.OpenStandardInput(), Console.OpenStandardOutput(),
-                log, CliLog.Err, cts.Token).GetAwaiter().GetResult();
+                log, CliLog.UserError, cts.Token).GetAwaiter().GetResult();
         }
         catch (OperationCanceledException)
         {
@@ -825,13 +825,13 @@ public static class Program
         }
         catch (UnauthorizedAccessException ex)
         {
-            CliLog.Err($"Error: cannot read dictionary file (access denied): {path}", ex);
+            CliLog.UserError($"Error: cannot read dictionary file (access denied): {path}", ex);
             return null;
         }
         catch (IOException ex)
         {
             // Includes missing files/directories.
-            CliLog.Err($"Error: dictionary file not found: {path}", ex);
+            CliLog.UserError($"Error: dictionary file not found: {path}", ex);
             return null;
         }
 
@@ -841,7 +841,7 @@ public static class Program
         }
         catch (Exception ex) when (ex is ArgumentException or ZstdException)
         {
-            CliLog.Err($"Error: invalid dictionary file '{path}': {ex.Message}", ex);
+            CliLog.UserError($"Error: invalid dictionary file '{path}': {ex.Message}", ex);
             return null;
         }
     }
@@ -978,14 +978,14 @@ public static class Program
     {
         if (!File.Exists(isoPath))
         {
-            CliLog.Err($"Error: ISO file not found: {isoPath}");
+            CliLog.UserError($"Error: ISO file not found: {isoPath}");
             return -10;
         }
 
 #if !HAS_XISO
-        CliLog.Err(
+        CliLog.UserError(
             "Error: --iso is unavailable: this build of zar was compiled without XISOSharp support.");
-        CliLog.Err(
+        CliLog.UserError(
             "Rebuild with XISOSharp enabled (it is omitted only with -p:XisoSharpAvailable=false).");
         return ZarchiveCli.BadUsage;
 #else
@@ -993,7 +993,7 @@ public static class Program
 
         if (File.Exists(output))
         {
-            CliLog.Err($"Error: Output file already exists: {output}");
+            CliLog.UserError($"Error: Output file already exists: {output}");
             return -11;
         }
 
@@ -1012,7 +1012,7 @@ public static class Program
             return 0;
         }
 
-        CliLog.Err($"Error: {error}", errorException);
+        CliLog.UserError($"Error: {error}", errorException);
         return -13;
 #endif
     }
@@ -1023,7 +1023,7 @@ public static class Program
     {
         if (inputPath is null || !Directory.Exists(inputPath))
         {
-            CliLog.Err("Error: --batch requires an input directory.");
+            CliLog.UserError("Error: --batch requires an input directory.");
             return ZarchiveCli.BadUsage;
         }
 
@@ -1035,7 +1035,7 @@ public static class Program
         var files = ProcessableFiles.Find(inputPath, mode, message =>
         {
             listingFailed = true;
-            CliLog.Err($"Error: cannot list input directory '{inputPath}': {message}");
+            CliLog.UserError($"Error: cannot list input directory '{inputPath}': {message}");
         });
         if (listingFailed)
         {
@@ -1081,7 +1081,7 @@ public static class Program
             {
                 // A missing tool is an environment/runtime failure, not bad
                 // usage (-1 is documented as usage / invalid input only).
-                CliLog.Err($"Error: 7z binary not found: {sevenZipPath}");
+                CliLog.UserError($"Error: 7z binary not found: {sevenZipPath}");
                 return ZarchiveCli.PackFailed;
             }
 
@@ -1131,7 +1131,7 @@ public static class Program
         }
         catch (Exception ex)
         {
-            CliLog.Err($"Error: {ex.Message}", ex);
+            CliLog.UserError($"Error: {ex.Message}", ex);
             return ZarchiveCli.PackFailed;
         }
     }
@@ -1196,7 +1196,7 @@ public static class Program
                     break;
                 default:
                     failed++;
-                    CliLog.Err($"  Failed: {result.SourcePath} - {result.ErrorMessage}");
+                    CliLog.UserError($"  Failed: {result.SourcePath} - {result.ErrorMessage}");
                     break;
             }
         }

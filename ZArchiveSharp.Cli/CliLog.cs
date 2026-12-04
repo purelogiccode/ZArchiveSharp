@@ -30,10 +30,14 @@ internal static class CliLog
         Out(string.Empty);
     }
 
-    /// <summary>Warning on stdout (oracle-parity lines that are still reported).</summary>
+    /// <summary>
+    /// Warning on stdout for an expected usage error (currently the oracle
+    /// "Too many paths specified" parity line): shown, but not reported as a
+    /// defect.
+    /// </summary>
     public static void WarnToStdout(string message)
     {
-        Emit(LogEventLevel.Warning, stderr: false, message);
+        Emit(LogEventLevel.Warning, stderr: false, message, userError: true);
     }
 
     /// <summary>Error line on stderr (reported to the bug API).</summary>
@@ -52,6 +56,32 @@ internal static class CliLog
         else
         {
             Emit(LogEventLevel.Error, stderr: true, message, ex);
+        }
+    }
+
+    /// <summary>
+    /// Expected user/usage/input/environment error on stderr: displayed
+    /// normally, but tagged so the bug-report sink does not file it as an
+    /// application defect.
+    /// </summary>
+    public static void UserError(string message)
+    {
+        Emit(LogEventLevel.Error, stderr: true, message, userError: true);
+    }
+
+    /// <summary>
+    /// Expected user/usage/input/environment error on stderr with its
+    /// captured exception (still not reported as an application defect).
+    /// </summary>
+    public static void UserError(string message, Exception? ex)
+    {
+        if (ex is null)
+        {
+            UserError(message);
+        }
+        else
+        {
+            Emit(LogEventLevel.Error, stderr: true, message, ex, userError: true);
         }
     }
 
@@ -94,11 +124,18 @@ internal static class CliLog
         }
     }
 
-    private static void Emit(LogEventLevel level, bool stderr, string message, Exception? ex = null)
+    private static void Emit(
+        LogEventLevel level, bool stderr, string message, Exception? ex = null, bool userError = false)
     {
         try
         {
-            Log.ForContext(StderrProperty, stderr).Write(level, ex, "{Msg:l}", message);
+            var logger = Log.ForContext(StderrProperty, stderr);
+            if (userError)
+            {
+                logger = logger.ForContext(BugReportSink.UserErrorProperty, true);
+            }
+
+            logger.Write(level, ex, "{Msg:l}", message);
         }
         catch (Exception emitEx)
         {

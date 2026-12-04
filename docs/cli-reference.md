@@ -306,10 +306,13 @@ The CLI sends three kinds of outbound traffic; all are opt-out:
   newer version exists it prints a notice on stderr and, on an interactive
   console only, offers to open the release page or the platform download.
   The prompt waits at most 15 s and never blocks redirected/piped runs.
-- **Bug reports** — logging flows through Serilog and Warning/Error/Fatal
-  events are forwarded with environment, error, and exception details. The
-  user profile directory and account name are redacted before sending. At
-  most 9 reports/minute.
+- **Bug reports** — logging flows through Serilog and unexpected
+  Warning/Error/Fatal events are forwarded with environment, error, and
+  exception details. Expected usage, input, and environment failures (invalid
+  options, too many paths, existing outputs, non-zstd input, missing
+  dictionaries, cancellation) are console-only and never reported as
+  application defects. The user profile directory and account name are
+  redacted before sending. At most 9 reports/minute.
 
 Disable all three with `--no-telemetry` or by setting `ZAR_BUG_REPORT` to
 `off`, `0`, `false`, or `no`. `--help`/`--version` launches never send

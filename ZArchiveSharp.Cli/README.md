@@ -128,11 +128,15 @@ Identical to `zarchive.exe` (`-2` and `-5`..`-9` are unused upstream too):
 
 ## Error Reporting
 
-All logging flows through Serilog. Warnings and errors are also forwarded
-to the PureLogicCode bug-report API with environment, error, and exception
-details (background sender, at most 9 reports/minute, best-effort flush
-bounded to well under a second at exit, never crashes the CLI; user profile
-and account name are redacted). Each launch also records one anonymous usage
+All logging flows through Serilog. Unexpected warnings and errors are also
+forwarded to the PureLogicCode bug-report API with environment, error, and
+exception details (background sender, at most 9 reports/minute, best-effort
+flush bounded to well under a second at exit, never crashes the CLI; user
+profile and account name are redacted). Expected usage, input, and
+environment failures - an invalid option value, too many paths, an existing
+output, a file that is not a zstd stream, a missing dictionary, cancellation -
+stay on the console and are never filed as application defects. Each launch
+also records one anonymous usage
 hit with the PureLogicCode ApplicationStats API (rate-limited server-side to
 1/hour/IP), and a background GitHub check announces newer releases with a
 bounded (15 s) optional browser prompt. Pass `--no-telemetry`, or set

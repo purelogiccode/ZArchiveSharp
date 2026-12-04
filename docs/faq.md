@@ -89,9 +89,12 @@ Dictionary *use* is supported: `ZstdDictionary.FromBytes` (formatted dicts) / `F
 
 Only when you leave it enabled. The CLI records one anonymous usage hit per
 non-informational launch, checks GitHub for newer releases in the background,
-and forwards Warning/Error/Fatal log events to a bug-report endpoint with
-environment/error/exception details (user profile and account name are
-redacted; reports are rate-limited to 9/minute). Disable all three with
+and forwards unexpected Warning/Error/Fatal log events to a bug-report
+endpoint with environment/error/exception details (user profile and account
+name are redacted; reports are rate-limited to 9/minute). Expected usage,
+input, and environment errors (bad option values, too many paths, existing
+outputs, non-zstd input, missing dictionaries, cancellation) are shown on the
+console but never uploaded. Disable all three with
 `--no-telemetry` or `ZAR_BUG_REPORT=off`; `--help`/`--version` launches never
 send anything. The library itself never performs network I/O. Telemetry is
 best-effort and never delays a command's exit by more than a fraction of a

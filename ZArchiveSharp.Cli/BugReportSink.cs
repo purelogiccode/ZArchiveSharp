@@ -26,6 +26,16 @@ internal sealed class BugReportSink : ILogEventSink, IDisposable
     private const int MaxPerMinute = 9;
     private const int QueueCapacity = 64;
 
+    /// <summary>
+    /// Serilog property marking an expected user, usage, input, or environment
+    /// error (an invalid option value, too many paths, a file that is not a
+    /// zstd stream, a missing dictionary, ...). Those are normal command-line
+    /// outcomes, not application defects, so they stay on the console and are
+    /// never forwarded to the bug-report API. Attach it with
+    /// <see cref="CliLog.UserError(string)"/>.
+    /// </summary>
+    internal const string UserErrorProperty = "UserError";
+
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
 
     /// <summary>
@@ -70,6 +80,13 @@ internal sealed class BugReportSink : ILogEventSink, IDisposable
             return;
         }
 
+        // Expected user/input failures and cancellation are not defects:
+        // tagging them at the source keeps every auto-filed report actionable.
+        if (IsUserError(logEvent) || logEvent.Exception is OperationCanceledException)
+        {
+            return;
+        }
+
         try
         {
             _queue.TryAdd(logEvent);
@@ -84,6 +101,16 @@ internal sealed class BugReportSink : ILogEventSink, IDisposable
             // Reporting must never throw on the logging path.
             _ = emitEx;
         }
+    }
+
+    /// <summary>
+    /// True when <paramref name="logEvent"/> is tagged as an expected user or
+    /// usage error (see <see cref="UserErrorProperty"/>).
+    /// </summary>
+    internal static bool IsUserError(LogEvent logEvent)
+    {
+        return logEvent.Properties.TryGetValue(UserErrorProperty, out var value)
+               && value is ScalarValue { Value: true };
     }
 
     /// <summary>

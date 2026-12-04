@@ -91,6 +91,55 @@ public sealed class CliLogTests
     }
 
     [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(null, false)]
+    public void BugReportSink_UserErrorTagIsFiltered(bool? tag, bool expected)
+    {
+        var assemblyPath = FindCliAssembly();
+        if (assemblyPath is null)
+        {
+            return;
+        }
+
+        var sink = Assembly.LoadFrom(assemblyPath).GetType("ZArchiveSharp.Cli.BugReportSink", true)!;
+        var filter = sink.GetMethod("IsUserError", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(filter);
+        var logEvent = CreateLogEvent(assemblyPath, tag);
+
+        // Usage/input errors are tagged at the source so the sink can keep
+        // them off the bug-report API; everything else (and a missing tag)
+        // stays reportable.
+        Assert.Equal(expected, (bool)filter.Invoke(null, [logEvent])!);
+    }
+
+    private static object CreateLogEvent(string cliAssemblyPath, bool? userErrorTag)
+    {
+        var dir = Path.GetDirectoryName(cliAssemblyPath)!;
+        var serilog = Assembly.LoadFrom(Path.Combine(dir, "Serilog.dll"));
+        var level = Enum.Parse(serilog.GetType("Serilog.Events.LogEventLevel", true)!, "Error");
+
+        var parserType = serilog.GetType("Serilog.Parsing.MessageTemplateParser", true)!;
+        var parser = Activator.CreateInstance(parserType)!;
+        var template = parserType.GetMethod("Parse", [typeof(string)])!.Invoke(parser, ["test"])!;
+
+        var propertyType = serilog.GetType("Serilog.Events.LogEventProperty", true)!;
+        var properties = Array.CreateInstance(propertyType, userErrorTag.HasValue ? 1 : 0);
+        if (userErrorTag.HasValue)
+        {
+            var scalarType = serilog.GetType("Serilog.Events.ScalarValue", true)!;
+            var scalar = Activator.CreateInstance(scalarType, [userErrorTag.Value])!;
+            properties.SetValue(Activator.CreateInstance(propertyType, ["UserError", scalar]), 0);
+        }
+
+        var eventType = serilog.GetType("Serilog.Events.LogEvent", true)!;
+        var enumerableType = typeof(IEnumerable<>).MakeGenericType(propertyType);
+        var ctor = eventType.GetConstructor(
+            [typeof(DateTimeOffset), level.GetType(), typeof(Exception), template.GetType(), enumerableType])!;
+        return ctor.Invoke([DateTimeOffset.UtcNow, level, null, template, properties]);
+    }
+
+    [Theory]
     [InlineData(@"C:\Users\bob\game.zar", "bob", @"C:\Users\bob", "%USERPROFILE%\\game.zar")]
     [InlineData("run application now", "app", "", "run application now")]
     [InlineData("run app now", "app", "", "run [user] now")]

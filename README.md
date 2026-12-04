@@ -184,7 +184,8 @@ Windows), so replace `zar` with `ZArchiveSharp` in the examples above. Help
 and usage text always print the name it was launched as.
 
 The CLI sends opt-out telemetry (anonymous usage stats, a background update
-check, and bug reports for warnings/errors). Disable it with
+check, and bug reports for unexpected defects; expected usage, input, and
+environment errors are never reported). Disable it with
 `--no-telemetry` or `ZAR_BUG_REPORT=off`; `--help`/`--version` never send
 anything.
 
