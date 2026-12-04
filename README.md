@@ -3,14 +3,20 @@
 [![NuGet](https://img.shields.io/nuget/v/ZArchiveSharp.svg)](https://www.nuget.org/packages/ZArchiveSharp)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/ZArchiveSharp.svg)](https://www.nuget.org/packages/ZArchiveSharp)
 [![CLI NuGet](https://img.shields.io/nuget/v/ZArchiveSharp.Cli.svg?label=CLI)](https://www.nuget.org/packages/ZArchiveSharp.Cli)
+[![GitHub release](https://img.shields.io/github/v/release/purelogiccode/ZArchiveSharp?label=release&sort=semver)](https://github.com/purelogiccode/ZArchiveSharp/releases)
 [![CI](https://github.com/purelogiccode/ZArchiveSharp/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/purelogiccode/ZArchiveSharp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![.NET 8.0 | 9.0 | 10.0](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0-512BD4.svg)](https://dotnet.microsoft.com/download)
+[![.NET 8.0 | 9.0 | 10.0 | 11.0](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0%20%7C%2011.0-512BD4.svg)](https://dotnet.microsoft.com/download)
+[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](https://github.com/purelogiccode/ZArchiveSharp/releases)
 [![AOT compatible](https://img.shields.io/badge/AOT-compatible-brightgreen.svg)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
+[![Trimmable](https://img.shields.io/badge/trimmable-yes-brightgreen.svg)](https://learn.microsoft.com/dotnet/core/deploying/trimming/trim-self-contained)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.nuget.org/packages/ZArchiveSharp#dependencies-body-tab)
 [![Byte-identical to libzstd 1.5.7](https://img.shields.io/badge/byte--identical-libzstd%201.5.7-blue.svg)](docs/benchmarks.md)
+[![RFC 8878](https://img.shields.io/badge/zstd-RFC%208878-blue.svg)](https://datatracker.ietf.org/doc/html/rfc8878)
+[![ZArchive 0.1.2 compatible](https://img.shields.io/badge/ZArchive-0.1.2-blue.svg)](https://github.com/Exzap/ZArchive)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/purelogiccode/ZArchiveSharp/pulls)
 
-**Pure-C# port of the [ZArchive 0.1.2](https://github.com/Exzap/ZArchive) library** — directory-tree archives with per-block zstd compression. Zero native dependencies, BCL only; trimmable and AOT-compatible (`net8.0` / `net9.0` / `net10.0`).
+**Pure-C# port of the [ZArchive 0.1.2](https://github.com/Exzap/ZArchive) library** — directory-tree archives with per-block zstd compression. Zero native dependencies, BCL only; trimmable and AOT-compatible (`net8.0` / `net9.0` / `net10.0` / `net11.0`).
 
 ## Features
 
@@ -198,7 +204,7 @@ anything.
 | **ZArchiveSharp.Cli** | Command-line tool (`zar`) — pack, extract, convert, batch operations |
 | **ZArchiveSharp.Benchmarks** | BenchmarkDotNet performance suite |
 | **ZArchiveSharp.Fuzz** | Deterministic ZAR mutation fuzzer for the reader/extractor (CI `fuzz-smoke`) |
-| **ZArchiveSharp.Tests** | Comprehensive test suite (4292 tests on .NET 8/9/10 + 43 CLI battle tests, parity validation) |
+| **ZArchiveSharp.Tests** | Comprehensive test suite (4292 tests on .NET 8/9/10/11 + 43 CLI battle tests, parity validation) |
 
 ## Documentation
 
@@ -230,7 +236,7 @@ Two known boundaries:
 
 ## Requirements
 
-- .NET 8.0, 9.0, or 10.0
+- .NET 8.0, 9.0, 10.0, or 11.0
 - No native dependencies
 
 ## Security
