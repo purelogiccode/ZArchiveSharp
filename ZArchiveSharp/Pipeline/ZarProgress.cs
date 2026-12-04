@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ZArchiveSharp.Pipeline;
 
 /// <summary>
@@ -6,6 +8,8 @@ namespace ZArchiveSharp.Pipeline;
 /// <c>SourcePath</c>; batch runs re-base it per item into the batch-wide
 /// share (completed items plus the in-flight fraction).
 /// </summary>
+[SuppressMessage("ReSharper", "NotAccessedPositionalProperty.Global",
+    Justification = "Public model properties are part of the documented API surface.")]
 public readonly record struct ZarProgress(
     ZarOperation Operation,
     string SourcePath,

@@ -272,21 +272,21 @@ public sealed class CliOptionValidationTests : IDisposable
         var input = Path.Combine(work, "in.bin");
         File.WriteAllBytes(input, Payload(4096, 9));
         var compressed = Path.Combine(work, "in.zst");
-        var (started, exit, _, stderr) =
+        var (started, exit, _, _) =
             RedumpIsoTests.TryRunCli(cli, work, ["zstd", "-c", input, compressed]);
         if (!started || exit != 0)
         {
             return;
         }
 
-        (started, exit, _, stderr) = RedumpIsoTests.TryRunCli(cli, work,
+        var (decompressStarted, decompressExit, _, stderr) = RedumpIsoTests.TryRunCli(cli, work,
             ["zstd", "-d", "--check", compressed, Path.Combine(work, "out.bin")]);
-        if (!started)
+        if (!decompressStarted)
         {
             return;
         }
 
-        Assert.Equal(-1, exit);
+        Assert.Equal(-1, decompressExit);
         Assert.Contains("--check", stderr, StringComparison.Ordinal);
         Assert.False(File.Exists(Path.Combine(work, "out.bin")), "A rejected run must not decompress.");
     }

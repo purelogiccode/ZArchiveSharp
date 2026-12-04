@@ -3,10 +3,10 @@
 The `zar` command-line tool provides pack, extract, convert, and batch operations. It matches the `zarchive.exe` exit codes and behavior for compatibility.
 
 The global tool command is `zar`; the standalone release bundles ship the same
-CLI as `ZArchiveSharp` (`ZArchiveSharp.exe` on Windows) and require the
-matching .NET runtime. Linux bundles are `.tar.gz` archives, macOS bundles are
-`.dmg` disk images, and Windows bundles are `.zip` archives. Help and usage
-text always name the executable you launched, so swap `zar` for
+CLI as `ZArchiveSharp` (`ZArchiveSharp.exe` on Windows). The bundles target
+.NET 10 and run on .NET 10 or 11. Linux bundles are `.tar.gz` archives, macOS
+bundles are `.dmg` disk images, and Windows bundles are `.zip` archives. Help
+and usage text always name the executable you launched, so swap `zar` for
 `ZArchiveSharp` when running a bundle.
 
 ## Installation

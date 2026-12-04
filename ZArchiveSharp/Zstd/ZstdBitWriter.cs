@@ -58,7 +58,7 @@ internal sealed class ForwardBitWriter
             return;
         }
 
-        var mask = nbBits == 32 ? uint.MaxValue : ((1u << nbBits) - 1);
+        var mask = (1u << nbBits) - 1;
         _bitBuf |= (value & mask) << PendingBits;
         PendingBits += nbBits;
         // Eager capacity check (including pending bits): never silently truncate.
@@ -113,7 +113,6 @@ internal sealed class CStreamWriter
 {
     private readonly byte[] _dst;
     private readonly int _start;
-    private readonly int _capacity;
     private readonly int _endPtr; // start + capacity - 8 (mirrors C endPtr)
     private int _ptr;
     private ulong _container;
@@ -136,7 +135,6 @@ internal sealed class CStreamWriter
 
         _dst = dst;
         _start = offset;
-        _capacity = capacity;
         _endPtr = offset + capacity - 8;
         _ptr = offset;
     }
@@ -165,7 +163,7 @@ internal sealed class CStreamWriter
             throw new ZstdException("Bit container overflow (FlushBits required).");
         }
 
-        var mask = nbBits == 64 ? ulong.MaxValue : ((1UL << nbBits) - 1);
+        var mask = (1UL << nbBits) - 1;
         _container |= (value & mask) << BitPos;
         BitPos += nbBits;
     }

@@ -81,7 +81,7 @@ internal static class ZstdBinaryTree
         UpdateDubt(src, ip, mls, hashLog, chainLog, hashTable, bt, ref nextToUpdate);
         return DubtFindBestMatch(
             src, end, ip, ref offBase, mls, hashLog, searchLog, chainLog, windowLog,
-            hashTable, bt, ref nextToUpdate);
+            hashTable, bt, out nextToUpdate);
     }
 
     /// <summary>
@@ -194,7 +194,7 @@ internal static class ZstdBinaryTree
         ReadOnlySpan<byte> src, int end, int ip, ref uint offBase,
         int mls, int hashLog, int searchLog, int chainLog, int windowLog,
         uint[] hashTable, uint[] bt,
-        ref int nextToUpdate)
+        out int nextToUpdate)
     {
         var btLog = chainLog - 1;
         var btMask = (1 << btLog) - 1;

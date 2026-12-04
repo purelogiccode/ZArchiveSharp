@@ -436,9 +436,9 @@ public sealed class ZstdDecompressionStream : Stream
         }
 
         var maxBlock = window;
-        if (maxBlock > (ulong)ZstdDecompressor.MaxBlockSizeLimit)
+        if (maxBlock > ZstdDecompressor.MaxBlockSizeLimit)
         {
-            maxBlock = (ulong)ZstdDecompressor.MaxBlockSizeLimit;
+            maxBlock = ZstdDecompressor.MaxBlockSizeLimit;
         }
 
         _inStart += headerPos;

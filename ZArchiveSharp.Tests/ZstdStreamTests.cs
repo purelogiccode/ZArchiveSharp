@@ -167,7 +167,7 @@ public sealed class ZstdStreamTests
     {
         var input = Hetero(100000);
         using var dest = new MemoryStream();
-        var enc = new ZstdCompressionStream(dest, 6, false, leaveOpen: true);
+        var enc = new ZstdCompressionStream(dest, leaveOpen: true);
         enc.Write(input, 0, input.Length / 2);
         enc.Flush();
         Assert.True(dest.Length >= 6, "Flush must emit at least the frame header.");
@@ -546,7 +546,7 @@ public sealed class ZstdStreamTests
     public void Stream_LeaveOpen_False_DisposesBase()
     {
         var dest = new MemoryStream();
-        using (var enc = new ZstdCompressionStream(dest, 1, false, leaveOpen: false))
+        using (var enc = new ZstdCompressionStream(dest, 1, leaveOpen: false))
         {
             enc.Write(Text(100));
         }
@@ -566,7 +566,7 @@ public sealed class ZstdStreamTests
     {
         Assert.Throws<ArgumentNullException>(() => new ZstdCompressionStream(null!));
         Assert.Throws<ArgumentNullException>(() =>
-            new ZstdCompressionStream(new MemoryStream(), (ZstdCompressionOptions)null!));
+            new ZstdCompressionStream(new MemoryStream(), null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ZstdCompressionStream(new MemoryStream(), 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ZstdCompressionStream(new MemoryStream(), 23));
         Assert.Throws<ArgumentException>(() =>
@@ -595,7 +595,7 @@ public sealed class ZstdStreamTests
     {
         Assert.Throws<ArgumentNullException>(() => new ZstdDecompressionStream(null!));
         Assert.Throws<ArgumentNullException>(() =>
-            new ZstdDecompressionStream(new MemoryStream(), (ZstdDecoderOptions)null!));
+            new ZstdDecompressionStream(new MemoryStream(), null!));
 
         using var dec = new ZstdDecompressionStream(new MemoryStream());
         Assert.Throws<NotSupportedException>(() => dec.Write(new byte[1], 0, 1));

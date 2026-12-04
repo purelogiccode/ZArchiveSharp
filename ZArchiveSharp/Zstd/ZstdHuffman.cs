@@ -42,11 +42,6 @@ internal static class ZstdHuffman
         {
             // Direct nibble-packed weights.
             transmittedCount = header - 127;
-            if (transmittedCount > 128)
-            {
-                throw new ZstdException("Invalid Huffman direct weight count.");
-            }
-
             var packed = (transmittedCount + 1) / 2;
             if (packed + 1 > length)
             {
@@ -311,7 +306,7 @@ internal static class ZstdHuffman
         uint low = 0;
         for (var i = 0; i < remaining; i++)
         {
-            var bit = (buf[streamOffset + (i >> 3)] >> (int)(i & 7)) & 1;
+            var bit = (buf[streamOffset + (i >> 3)] >> (i & 7)) & 1;
             low |= (uint)(bit << i);
         }
 

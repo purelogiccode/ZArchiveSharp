@@ -119,7 +119,7 @@ public readonly record struct ZstdCompressionParameters(
         {
             var tSize = (ulong)srcSize;
             var srcLog = tSize < (1UL << HashLogMin)
-                ? (uint)HashLogMin
+                ? HashLogMin
                 : (uint)(31 - BitOperations.LeadingZeroCount((uint)(tSize - 1))) + 1;
             if (windowLog > (int)srcLog)
             {

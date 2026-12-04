@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ZArchiveSharp.Zstd;
 
@@ -43,6 +44,8 @@ internal sealed class ZstdFrameState
     /// <param name="length">Logical frame length; only [0, length) is readable.</param>
     /// <param name="level">Compression level (1..22).</param>
     /// <param name="prm">Frame-level parameter row.</param>
+    [SuppressMessage("ReSharper", "ParameterOnlyUsedForPreconditionCheck.Local",
+        Justification = "The level is validated against the supported range here.")]
     public ZstdFrameState(byte[] frame, int length, int level, ZstdCompressionParameters prm)
     {
         ArgumentNullException.ThrowIfNull(frame);
@@ -52,18 +55,14 @@ internal sealed class ZstdFrameState
         ArgumentOutOfRangeException.ThrowIfGreaterThan(level, 22);
         _frame = frame;
         _length = length;
-        Level = level;
         Prm = prm;
     }
 
     /// <summary>Creates frame state over an exactly-sized copy of the input.</summary>
     public ZstdFrameState(byte[] frame, int level, ZstdCompressionParameters prm)
-        : this(frame, frame?.Length ?? 0, level, prm)
+        : this(frame, frame.Length, level, prm)
     {
     }
-
-    /// <summary>Compression level (1..22).</summary>
-    public int Level { get; }
 
     /// <summary>Frame-level (total-size, adjusted) parameter row.</summary>
     public ZstdCompressionParameters Prm { get; }

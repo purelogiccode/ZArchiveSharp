@@ -926,13 +926,13 @@ public sealed class PipelineTests : IDisposable
         var source = new PauseTokenSource();
         source.Pause();
         Assert.IsType<IDisposable>(source, exactMatch: false);
-        ((IDisposable)(object)source).Dispose();
+        source.Dispose();
 
         // A disposed source must not silently keep a released wait handle
         // alive: reuse is an ObjectDisposedException, not a no-op.
         Assert.Throws<ObjectDisposedException>(() => source.Pause());
         Assert.Throws<ObjectDisposedException>(() => source.Resume());
-        ((IDisposable)(object)source).Dispose(); // idempotent
+        source.Dispose(); // idempotent
     }
 
     [Fact]

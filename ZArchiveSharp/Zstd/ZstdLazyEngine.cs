@@ -101,7 +101,7 @@ internal static class ZstdLazyEngine
         if (minMatch <= 4)
         {
             var u = pos + 4 <= src.Length ? Read32Le(src, pos) : ReadPadded32(src, pos);
-            return (uint)(((u * Prime4) ^ (uint)salt) >> (32 - hBits));
+            return ((u * Prime4) ^ (uint)salt) >> (32 - hBits);
         }
 
         var value = pos + 8 <= src.Length ? Read64Le(src, pos) : ReadPadded64(src, pos);
@@ -655,7 +655,7 @@ internal static class ZstdLazyEngine
 
         var relRow = (int)((hash >> RowHashTagBits) << rowLog);
         var tag = (byte)(hash & RowHashTagMask);
-        var head = (uint)(tagTable[relRow] & rowMask);
+        var head = tagTable[relRow] & rowMask;
 
         // Collect candidates in row order from head forward.
         var numMatches = 0;

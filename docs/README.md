@@ -4,7 +4,7 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/ZArchiveSharp.svg)](https://www.nuget.org/packages/ZArchiveSharp)
 [![CI](https://github.com/purelogiccode/ZArchiveSharp/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/purelogiccode/ZArchiveSharp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
-[![.NET 8.0 | 9.0 | 10.0](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0-512BD4.svg)](https://dotnet.microsoft.com/download)
+[![.NET 8.0 | 9.0 | 10.0 | 11.0](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0%20%7C%2011.0-512BD4.svg)](https://dotnet.microsoft.com/download)
 
 Welcome to the ZArchiveSharp documentation. This guide covers everything you need to know about using ZArchiveSharp for archive creation, zstd compression, and batch processing.
 
@@ -28,8 +28,8 @@ Welcome to the ZArchiveSharp documentation. This guide covers everything you nee
 - **[FAQ](faq.md)** — Frequently asked questions and troubleshooting
 
 ### Releases
-- **[Release Notes](release-notes.md)** — Version history, v1.4.0 highlights, and upgrade notes
-- **[What's New in v1.4.0](https://github.com/purelogiccode/ZArchiveSharp/blob/master/WhatsNew.md)** — Full notes for the current release
+- **[Release Notes](release-notes.md)** - Version history, v1.5.0 highlights, and upgrade notes
+- **[What's New in v1.5.0](https://github.com/purelogiccode/ZArchiveSharp/blob/master/WhatsNew.md)** - Full notes for the current release
 
 ---
 
@@ -47,7 +47,7 @@ ZArchiveSharp is a pure-C# port of the [ZArchive 0.1.2](https://github.com/Exzap
 
 | Property | Value |
 |----------|-------|
-| **Target frameworks** | `net8.0`, `net9.0`, `net10.0` |
+| **Target frameworks** | `net8.0`, `net9.0`, `net10.0`, `net11.0` |
 | **Runtime dependencies** | None (BCL only) |
 | **Unsafe code** | None in the zstd path |
 | **Trimmable** | Yes |
@@ -61,7 +61,7 @@ ZArchiveSharp produces **byte-identical output** to:
 - libzstd 1.5.7 (frozen reference)
 - zeekstd (seekable format)
 
-This is verified by 4292 library tests (on .NET 8, 9 and 10) plus 43 CLI battle tests, including parity validation against native tools.
+This is verified by 4296 library tests (on .NET 8, 9, 10 and 11) plus 43 CLI battle tests, including parity validation against native tools.
 
 ---
 

@@ -421,7 +421,7 @@ public sealed class ZArchiveSharpTests
             frame.Add((byte)(v >> 8));
         }
 
-        var header = (uint)((content.Length << 3) | (0 << 1) | 1);
+        var header = (uint)((content.Length << 3) | 1);
         frame.Add((byte)(header & 0xFF));
         frame.Add((byte)((header >> 8) & 0xFF));
         frame.Add((byte)((header >> 16) & 0xFF));
@@ -442,7 +442,7 @@ public sealed class ZArchiveSharpTests
     {
         // RLE block frame: "A" x 500. Single-segment FCS=500 -> 2-byte form (500-256).
         var frame = new List<byte> { 0x28, 0xB5, 0x2F, 0xFD, 0x60, 0xF4, 0x00 };
-        const uint header = (uint)((500 << 3) | (1 << 1) | 1);
+        var header = (500 << 3) | (1 << 1) | 1;
         frame.Add((byte)(header & 0xFF));
         frame.Add((byte)((header >> 8) & 0xFF));
         frame.Add((byte)((header >> 16) & 0xFF));
@@ -473,7 +473,7 @@ public sealed class ZArchiveSharpTests
         // decoder (checksum mismatch must throw; covered below).
         var content = "abc"u8.ToArray();
         var frame = new List<byte> { 0x28, 0xB5, 0x2F, 0xFD, 0x24, 0x03 };
-        var header = (uint)((content.Length << 3) | (0 << 1) | 1);
+        var header = (uint)((content.Length << 3) | 1);
         frame.Add((byte)(header & 0xFF));
         frame.Add((byte)((header >> 8) & 0xFF));
         frame.Add((byte)((header >> 16) & 0xFF));

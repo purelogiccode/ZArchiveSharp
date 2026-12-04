@@ -44,7 +44,7 @@ public static class BinaryLocator
             return true;
         }
 
-        string? root = null;
+        string? root;
         try
         {
             root = FindRepoRoot();

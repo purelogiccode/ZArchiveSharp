@@ -233,7 +233,7 @@ public sealed class ZArchiveReaderMountApiTests
 
         var footer = Footer.ReadFrom(zar.AsSpan(zar.Length - Footer.SizeOnDisk));
         var treeOffset = (int)footer.SectionFileTree.Offset;
-        var tableLength = (int)(footer.SectionFileTree.Size / (ulong)FileDirectoryEntry.SizeOnDisk);
+        var tableLength = (int)(footer.SectionFileTree.Size / FileDirectoryEntry.SizeOnDisk);
 
         // Root: NodeStartIndex beyond the table -> no children at all.
         var wrap = (byte[])zar.Clone();

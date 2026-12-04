@@ -188,17 +188,17 @@ public static class ZArchiveCommon
             var c2 = n2[i];
             if (c1 >= (byte)'A' && c1 <= (byte)'Z')
             {
-                c1 += (byte)('a' - 'A');
+                c1 += 'a' - 'A';
             }
 
             if (c2 >= (byte)'A' && c2 <= (byte)'Z')
             {
-                c2 += (byte)('a' - 'A');
+                c2 += 'a' - 'A';
             }
 
             if (c1 != c2)
             {
-                return (int)c2 - (int)c1;
+                return c2 - c1;
             }
         }
 
@@ -229,12 +229,12 @@ public static class ZArchiveCommon
             var c2 = n2[i];
             if (c1 >= (byte)'A' && c1 <= (byte)'Z')
             {
-                c1 += (byte)('a' - 'A');
+                c1 += 'a' - 'A';
             }
 
             if (c2 >= (byte)'A' && c2 <= (byte)'Z')
             {
-                c2 += (byte)('a' - 'A');
+                c2 += 'a' - 'A';
             }
 
             if (c1 != c2)

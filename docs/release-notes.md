@@ -11,6 +11,42 @@ notes for the current release live in
 > Third-party notices:
 > [THIRD-PARTY-NOTICES.md](https://github.com/purelogiccode/ZArchiveSharp/blob/master/THIRD-PARTY-NOTICES.md).
 
+## v1.5.0
+
+**Highlights**
+
+- **.NET 11.** Every project targets `net8.0`/`net9.0`/`net10.0`/`net11.0`
+  with `LangVersion` 15; the SDK pin is `11.0.100`, which `setup-dotnet` can
+  install (it does not apply `rollForward`). Dependency and analyzer packages
+  were refreshed, and the benchmark project moves to `net11.0`.
+- **Decode fuzzing.** `ZArchiveSharp.Fuzz` mutates synthetic ZAR archives and
+  drives the reader, mount API, entry streams and extractor; CI runs a
+  deterministic 120-second smoke pass. Fuzzing hardened extraction against
+  control-character entry names (including NUL) and mapped invalid host paths
+  to the documented corrupt-archive failure.
+- **Reader benchmarks.** `ZarReaderBenchmarks` covers open from bytes/stream/
+  path, mount traversal, random and cross-block reads, cold-cache reads, entry
+  streams and sequential vs parallel extraction.
+- **Cleaner diagnostics.** Expected usage, input and environment errors are
+  kept out of the bug-report API; only unexpected defects are uploaded.
+- **Platform release bundles.** Tag builds publish NuGet packages and attach
+  `.tar.gz` bundles for Linux, `.dmg` disk images for macOS, and `.zip`
+  bundles for Windows.
+- **Security.** Added `SECURITY.md`, Dependabot alerts/security updates,
+  secret scanning with push protection, private vulnerability reporting and
+  CodeQL default setup (C# + actions).
+
+**Upgrade notes**
+
+- No wire-format or archive-format changes; recompiling is enough.
+- Public API changes are nullability annotations only (`TryOpen` byte-array/
+  stream overloads and `LookUp` accept null as before).
+- Standalone bundles require the .NET 10 runtime (they run on .NET 10/11); the
+  NuGet CLI tool selects the best installed target framework.
+
+Full notes:
+[WhatsNew.md](https://github.com/purelogiccode/ZArchiveSharp/blob/master/WhatsNew.md).
+
 ## v1.4.0
 
 **Highlights**

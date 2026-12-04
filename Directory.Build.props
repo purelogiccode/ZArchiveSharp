@@ -28,7 +28,7 @@
     <RepositoryUrl>https://github.com/purelogiccode/ZArchiveSharp</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <RepositoryBranch>master</RepositoryBranch>
-    <PackageReleaseNotes>v1.4.0: original MIT-licensed pipeline layer (public API unchanged); stricter per-item batch isolation for unmappable source paths; ProcessRunner stderr-drain fix; CI matrix (Ubuntu/Windows/macOS), NuGet pack and tag publishing; analyzer/test SDK/coverlet/XISOSharp bumps. License: MIT. See WhatsNew.md.</PackageReleaseNotes>
+    <PackageReleaseNotes>v1.5.0: .NET 11 target (net8.0/net9.0/net10.0/net11.0); deterministic ZAR decode fuzzer and reader benchmarks; extraction hardening for control-character names; actionable bug-report filtering; platform release bundles (.tar.gz Linux, .dmg macOS, .zip Windows); security policy, Dependabot and CodeQL. No wire-format changes. License: MIT. See WhatsNew.md.</PackageReleaseNotes>
   </PropertyGroup>
 
   <!-- Tag-driven versioning for every project in the solution: MinVer reads

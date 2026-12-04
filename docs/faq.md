@@ -20,11 +20,11 @@ The test suite enforces this with thousands of parity vectors and committed gold
 
 ### What are the runtime requirements?
 
-.NET 8.0, 9.0, or 10.0. No native dependencies, no `unsafe` code on the zstd path, BCL only. The library is trimmable and AOT-compatible.
+.NET 8.0, 9.0, 10.0, or 11.0. No native dependencies, no `unsafe` code on the zstd path, BCL only. The library is trimmable and AOT-compatible.
 
 ### Is it production ready?
 
-The port is complete (container, zstd levels 1–22, seekable format, pipeline, CLI), with 4292 library tests on .NET 8, 9 and 10 plus 43 CLI battle tests green, including native-tool parity matrices and committed goldens. Performance is at native parity on the hot path (L6 64 KiB ≈1.0× libzstd 1.5.7; see [Benchmarks](benchmarks.md)).
+The port is complete (container, zstd levels 1-22, seekable format, pipeline, CLI), with 4296 library tests on .NET 8, 9, 10 and 11 plus 43 CLI battle tests green, including native-tool parity matrices and committed goldens. Performance is at native parity on the hot path (L6 64 KiB ≈1.0× libzstd 1.5.7; see [Benchmarks](benchmarks.md)).
 
 ## Compatibility
 

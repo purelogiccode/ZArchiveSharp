@@ -4,7 +4,7 @@ This guide covers installing ZArchiveSharp and performing basic archive operatio
 
 ## Prerequisites
 
-- .NET 8.0, 9.0, or 10.0 SDK
+- .NET 8.0, 9.0, 10.0, or 11.0 SDK
 - No native dependencies required
 
 ## Installation

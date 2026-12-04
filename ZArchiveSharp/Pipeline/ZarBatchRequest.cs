@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ZArchiveSharp.Pipeline;
 
 /// <summary>
@@ -5,6 +7,8 @@ namespace ZArchiveSharp.Pipeline;
 /// collision policy and worker count. A UI-facing model that expands to
 /// <see cref="ZarPipelineOptions"/>.
 /// </summary>
+[SuppressMessage("ReSharper", "NotAccessedPositionalProperty.Global",
+    Justification = "Public model properties are part of the documented API surface.")]
 public sealed record ZarBatchRequest(
     IReadOnlyList<string> Items,
     string TargetDirectory,

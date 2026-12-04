@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
 using System.Security.Cryptography;
 using ZArchiveSharp.Zstd;
@@ -58,7 +59,6 @@ public sealed class ZArchiveWriter : IDisposable
         public uint NodeStartIndex;
     }
 
-    private readonly Action<int> _newOutputFile;
     private readonly Action<byte[], int, int> _writeOutputData;
     private readonly IZarBlockCompressor _compressor;
 
@@ -136,7 +136,7 @@ public sealed class ZArchiveWriter : IDisposable
         int maxDegreeOfParallelism = 1,
         Func<IZarBlockCompressor>? compressorFactory = null)
     {
-        _newOutputFile = newOutputFile ?? throw new ArgumentNullException(nameof(newOutputFile));
+        ArgumentNullException.ThrowIfNull(newOutputFile);
         _writeOutputData = writeOutputData ?? throw new ArgumentNullException(nameof(writeOutputData));
         _compressor = compressor ?? new ZstdCompressor();
         _compressionBuffer = new byte[ZstdCompressor.GetCompressBound(ZArchiveCommon.CompressedBlockSize)];
@@ -152,7 +152,7 @@ public sealed class ZArchiveWriter : IDisposable
             }
         }
 
-        _newOutputFile(-1);
+        newOutputFile(-1);
     }
 
     /// <summary>
@@ -475,6 +475,8 @@ public sealed class ZArchiveWriter : IDisposable
     /// order. Compressor faults surface unwrapped (same contract as the
     /// sequential path: callers map exact exception types to exit codes).
     /// </summary>
+    [SuppressMessage("ReSharper", "ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract",
+        Justification = "_stagedBlocks uses a null sentinel for an already-returned prefix entry.")]
     private void FlushStagedBlocks()
     {
         if (_stagedBlocks.Count == 0)
@@ -631,13 +633,13 @@ public sealed class ZArchiveWriter : IDisposable
             outputSize = compressedSize;
         }
 
-        if ((_numWrittenOffsetRecords % (ulong)ZArchiveCommon.EntriesPerOffsetRecord) == 0)
+        if ((_numWrittenOffsetRecords % ZArchiveCommon.EntriesPerOffsetRecord) == 0)
         {
             _offsetRecords.Add(new CompressionOffsetRecord(writeOffset));
         }
 
         var rec = _offsetRecords[^1];
-        rec.Sizes[_numWrittenOffsetRecords % (ulong)ZArchiveCommon.EntriesPerOffsetRecord] =
+        rec.Sizes[_numWrittenOffsetRecords % ZArchiveCommon.EntriesPerOffsetRecord] =
             (ushort)(outputSize - 1);
         _offsetRecords[^1] = rec;
         _numWrittenOffsetRecords++;
@@ -854,6 +856,8 @@ public sealed class ZArchiveWriter : IDisposable
     }
 
     /// <inheritdoc/>
+    [SuppressMessage("ReSharper", "ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract",
+        Justification = "_stagedBlocks uses a null sentinel for an already-returned prefix entry.")]
     public void Dispose()
     {
         if (_disposed)

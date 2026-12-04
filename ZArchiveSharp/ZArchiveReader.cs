@@ -113,7 +113,7 @@ public sealed class ZArchiveReader : IDisposable
         _fileTree = fileTree;
         _compressedDataOffset = compressedDataOffset;
         _compressedDataSize = compressedDataSize;
-        _blockCount = (ulong)offsetRecords.Length * (ulong)ZArchiveCommon.EntriesPerOffsetRecord;
+        _blockCount = (ulong)offsetRecords.Length * ZArchiveCommon.EntriesPerOffsetRecord;
         EntryCount = (uint)fileTree.Length;
         TotalUncompressedSize = SumUncompressedSize(fileTree);
 
@@ -276,7 +276,7 @@ public sealed class ZArchiveReader : IDisposable
     /// <param name="options">Open options; see <see cref="ZArchiveReaderOptions"/>.</param>
     /// <param name="failure">Receives <see cref="ZArchiveOpenFailure.None"/> on success, or the reason.</param>
     /// <exception cref="ArgumentNullException">When <paramref name="options"/> is null.</exception>
-    public static ZArchiveReader? TryOpen(Stream stream, bool leaveOpen, ZArchiveReaderOptions options,
+    public static ZArchiveReader? TryOpen(Stream? stream, bool leaveOpen, ZArchiveReaderOptions options,
         out ZArchiveOpenFailure failure)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -298,27 +298,27 @@ public sealed class ZArchiveReader : IDisposable
         return reader;
     }
 
-    private static ZArchiveReader? TryOpenCore(Stream stream, bool leaveOpen, ZArchiveReaderOptions options,
+    private static ZArchiveReader? TryOpenCore(Stream? stream, bool leaveOpen, ZArchiveReaderOptions options,
         out ZArchiveOpenFailure failure)
     {
         failure = ZArchiveOpenFailure.None;
         try
         {
-            if (stream?.CanRead != true || !stream.CanSeek)
+            if (stream is null || !stream.CanRead || !stream.CanSeek)
             {
                 failure = ZArchiveOpenFailure.InvalidStream;
                 return null;
             }
 
             var fileSize = (ulong)stream.Length;
-            if (fileSize <= (ulong)Footer.SizeOnDisk)
+            if (fileSize <= Footer.SizeOnDisk)
             {
                 failure = ZArchiveOpenFailure.TooSmall;
                 return null;
             }
 
             var footerBytes = new byte[Footer.SizeOnDisk];
-            if (!TryReadAt(stream, (long)(fileSize - (ulong)Footer.SizeOnDisk), footerBytes, 0, footerBytes.Length))
+            if (!TryReadAt(stream, (long)(fileSize - Footer.SizeOnDisk), footerBytes, 0, footerBytes.Length))
             {
                 failure = ZArchiveOpenFailure.ReadError;
                 return null;
@@ -373,14 +373,14 @@ public sealed class ZArchiveReader : IDisposable
             }
 
             // Offset records (must be a whole, non-empty count).
-            if (footer.SectionOffsetRecords.Size % (ulong)CompressionOffsetRecord.SizeOnDisk != 0)
+            if (footer.SectionOffsetRecords.Size % CompressionOffsetRecord.SizeOnDisk != 0)
             {
                 failure = ZArchiveOpenFailure.BadOffsetRecords;
                 return null;
             }
 
             var numOffsetRecords =
-                (long)(footer.SectionOffsetRecords.Size / (ulong)CompressionOffsetRecord.SizeOnDisk);
+                (long)(footer.SectionOffsetRecords.Size / CompressionOffsetRecord.SizeOnDisk);
             if (numOffsetRecords == 0 || footer.SectionOffsetRecords.Size > int.MaxValue)
             {
                 failure = ZArchiveOpenFailure.BadOffsetRecords;
@@ -417,13 +417,13 @@ public sealed class ZArchiveReader : IDisposable
             }
 
             // File tree (must be a whole, non-empty count).
-            if (footer.SectionFileTree.Size % (ulong)FileDirectoryEntry.SizeOnDisk != 0)
+            if (footer.SectionFileTree.Size % FileDirectoryEntry.SizeOnDisk != 0)
             {
                 failure = ZArchiveOpenFailure.BadFileTree;
                 return null;
             }
 
-            var numEntries = (long)(footer.SectionFileTree.Size / (ulong)FileDirectoryEntry.SizeOnDisk);
+            var numEntries = (long)(footer.SectionFileTree.Size / FileDirectoryEntry.SizeOnDisk);
             if (numEntries == 0 || numEntries > int.MaxValue || footer.SectionFileTree.Size > int.MaxValue)
             {
                 failure = ZArchiveOpenFailure.BadFileTree;
@@ -507,7 +507,7 @@ public sealed class ZArchiveReader : IDisposable
     /// <param name="options">Open options; see <see cref="ZArchiveReaderOptions"/>.</param>
     /// <param name="failure">Receives <see cref="ZArchiveOpenFailure.None"/> on success, or the reason.</param>
     /// <exception cref="ArgumentNullException">When <paramref name="options"/> is null.</exception>
-    public static ZArchiveReader? TryOpen(byte[] data, ZArchiveReaderOptions options,
+    public static ZArchiveReader? TryOpen(byte[]? data, ZArchiveReaderOptions options,
         out ZArchiveOpenFailure failure)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -671,7 +671,7 @@ public sealed class ZArchiveReader : IDisposable
     /// accepted for API compatibility but ignored, exactly like the
     /// reference C++ (which never reads them).
     /// </remarks>
-    public uint LookUp(string path, bool allowFile = true, bool allowDirectory = true)
+    public uint LookUp(string? path, bool allowFile = true, bool allowDirectory = true)
     {
         _ = allowFile;
         _ = allowDirectory;
@@ -953,9 +953,9 @@ public sealed class ZArchiveReader : IDisposable
         var bufferPos = 0;
         while (remaining > 0)
         {
-            var blockIndex = rawReadOffset / (ulong)ZArchiveCommon.CompressedBlockSize;
-            var blockOffset = (int)(rawReadOffset % (ulong)ZArchiveCommon.CompressedBlockSize);
-            var step = (int)Math.Min(remaining, (ulong)ZArchiveCommon.CompressedBlockSize - (ulong)blockOffset);
+            var blockIndex = rawReadOffset / ZArchiveCommon.CompressedBlockSize;
+            var blockOffset = (int)(rawReadOffset % ZArchiveCommon.CompressedBlockSize);
+            var step = (int)Math.Min(remaining, ZArchiveCommon.CompressedBlockSize - (ulong)blockOffset);
             if (!TryCopyBlock(blockIndex, blockOffset, buffer.Slice(bufferPos, step)))
             {
                 // A failed block after some bytes were copied must not
@@ -1226,8 +1226,8 @@ public sealed class ZArchiveReader : IDisposable
             return false;
         }
 
-        var recordIndex = blockIndex / (ulong)ZArchiveCommon.EntriesPerOffsetRecord;
-        var recordSubIndex = blockIndex % (ulong)ZArchiveCommon.EntriesPerOffsetRecord;
+        var recordIndex = blockIndex / ZArchiveCommon.EntriesPerOffsetRecord;
+        var recordSubIndex = blockIndex % ZArchiveCommon.EntriesPerOffsetRecord;
         if (recordIndex >= (ulong)_offsetRecords.Length)
         {
             return false;
@@ -1249,7 +1249,7 @@ public sealed class ZArchiveReader : IDisposable
         // Single read under the set-before-reading contract.
         var dict = Dictionary;
         var fileOffset = _compressedDataOffset + offset;
-        if (compressedSize == (uint)ZArchiveCommon.CompressedBlockSize)
+        if (compressedSize == ZArchiveCommon.CompressedBlockSize)
         {
             lock (_mutex)
             {

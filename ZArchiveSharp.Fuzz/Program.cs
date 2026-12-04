@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text;
 using ZArchiveSharp.Pipeline;
 using ZArchiveSharp.Zstd;
 
@@ -105,6 +104,12 @@ internal static class Program
                 throw new InvalidOperationException("ZArchive open overloads disagreed about validity.");
             }
 
+            if (byteFailure != streamFailure || byteFailure != pathFailure)
+            {
+                throw new InvalidOperationException(
+                    $"ZArchive open overloads disagreed about the failure: {byteFailure}, {streamFailure}, {pathFailure}.");
+            }
+
             return;
         }
 
@@ -127,9 +132,9 @@ internal static class Program
         }
 
         int visited = 0;
-        Walk(fromBytes, ZArchiveReader.RootNode, 0, ref visited, iteration, random);
+        Walk(fromBytes, ZArchiveReader.RootNode, 0, ref visited, random);
         visited = 0;
-        Walk(fromStream, ZArchiveReader.RootNode, 0, ref visited, iteration, random);
+        Walk(fromStream, ZArchiveReader.RootNode, 0, ref visited, random);
 
         if ((iteration & 3) == 0 && fromBytes.TotalUncompressedSize <= 16 * 1024 * 1024)
         {
@@ -137,8 +142,7 @@ internal static class Program
         }
     }
 
-    private static void Walk(ZArchiveReader reader, uint node, int depth, ref int visited, int iteration,
-        Random random)
+    private static void Walk(ZArchiveReader reader, uint node, int depth, ref int visited, Random random)
     {
         if (depth > MaxWalkDepth || visited >= MaxWalkEntries)
         {
@@ -158,15 +162,15 @@ internal static class Program
             _ = reader.TryGetNodeName(child, out _);
             if (entry.IsDirectory)
             {
-                Walk(reader, child, depth + 1, ref visited, iteration, random);
+                Walk(reader, child, depth + 1, ref visited, random);
                 continue;
             }
 
-            CheckFile(reader, child, entry.Size, iteration, random);
+            CheckFile(reader, child, entry.Size, random);
         }
     }
 
-    private static void CheckFile(ZArchiveReader reader, uint node, ulong size, int iteration, Random random)
+    private static void CheckFile(ZArchiveReader reader, uint node, ulong size, Random random)
     {
         var buffer = new byte[4096];
         ulong[] offsets =
@@ -174,7 +178,7 @@ internal static class Program
             0,
             size > 0 ? size - 1 : 0,
             size,
-            size + 1,
+            size == ulong.MaxValue ? size : size + 1,
             size == 0 ? 0 : (ulong)random.NextInt64(0, (long)Math.Min(size, int.MaxValue))
         ];
 
@@ -188,7 +192,7 @@ internal static class Program
             }
         }
 
-        if (size > MaxFileBytes || size > int.MaxValue)
+        if (size > MaxFileBytes)
         {
             return;
         }
@@ -396,7 +400,7 @@ internal static class Program
                 File.Delete(path);
             }
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Best-effort cleanup.
         }

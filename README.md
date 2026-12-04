@@ -204,7 +204,7 @@ anything.
 | **ZArchiveSharp.Cli** | Command-line tool (`zar`) — pack, extract, convert, batch operations |
 | **ZArchiveSharp.Benchmarks** | BenchmarkDotNet performance suite |
 | **ZArchiveSharp.Fuzz** | Deterministic ZAR mutation fuzzer for the reader/extractor (CI `fuzz-smoke`) |
-| **ZArchiveSharp.Tests** | Comprehensive test suite (4292 tests on .NET 8/9/10/11 + 43 CLI battle tests, parity validation) |
+| **ZArchiveSharp.Tests** | Comprehensive test suite (4296 tests on .NET 8/9/10/11 + 43 CLI battle tests, parity validation) |
 
 ## Documentation
 
@@ -218,7 +218,7 @@ anything.
 - **[Benchmarks](docs/benchmarks.md)** — Performance characteristics and tuning
 - **[FAQ](docs/faq.md)** — Frequently asked questions
 - **[Release Notes](docs/release-notes.md)** — Version history and upgrade notes
-- **[What's New](WhatsNew.md)** — v1.4.0 release notes (MIT-licensed original pipeline, stricter batch isolation, CI matrix)
+- **[What's New](WhatsNew.md)** — v1.5.0 release notes (.NET 11, decode fuzzing, reader benchmarks, platform bundles, security setup)
 
 ## Byte-Identity Target
 

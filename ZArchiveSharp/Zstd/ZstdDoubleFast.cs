@@ -39,7 +39,7 @@ internal static class ZstdDoubleFast
 
     private static ulong Read64(ReadOnlySpan<byte> src, int pos)
     {
-        return (ulong)Read32(src, pos) | ((ulong)Read32(src, pos + 4) << 32);
+        return Read32(src, pos) | ((ulong)Read32(src, pos + 4) << 32);
     }
 
     private static int CountMatches(ReadOnlySpan<byte> src, int ip, int match, int end)
@@ -185,7 +185,7 @@ internal static class ZstdDoubleFast
             var idxl0 = (int)hashLong[hl0] - 1; // empty slot reads -1 (invalid)
             var stored = false;
             var lastLen = 0;
-            var searchIp = ip; // curr of the finding iteration (insertion base)
+            int searchIp; // curr of the finding iteration (insertion base)
 
             // Inner loop: one iteration per searched position.
             while (true)

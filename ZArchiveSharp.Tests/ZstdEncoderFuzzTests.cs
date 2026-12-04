@@ -47,7 +47,7 @@ public sealed class ZstdEncoderFuzzTests
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
         var rng = new Random(unchecked((int)(0x5332026u + ((uint)kindIndex * 0x9E3779B9u) + ((uint)n * 31u) +
-                                             ((uint)level * 131u) + ((uint)Seed * 131u))));
+                                             ((uint)level * 131u) + (Seed * 131u))));
         var buf = new byte[n];
         switch (kind)
         {

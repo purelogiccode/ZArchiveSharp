@@ -1,4 +1,6 @@
-#pragma warning disable MA0048 // File name must match type name — related types are grouped intentionally
+using System.Diagnostics.CodeAnalysis;
+
+#pragma warning disable MA0048 // File name must match type name - related types are grouped intentionally
 
 namespace ZArchiveSharp.Zstd;
 
@@ -18,6 +20,8 @@ namespace ZArchiveSharp.Zstd;
 /// <param name="TargetLength">Target match length (fast step size).</param>
 /// <param name="Depth">Lazy depth: 0 = greedy, 1 = lazy, 2 = lazy2/btlazy2.</param>
 /// <param name="UseChain">False = fast (hash table only), true = lazy/greedy.</param>
+[SuppressMessage("ReSharper", "NotAccessedPositionalProperty.Global",
+    Justification = "Public diagnostic parameter row; properties are part of the API surface.")]
 public readonly record struct ZstdMatchParams(
     int WindowLog,
     int ChainLog,
@@ -101,6 +105,8 @@ public sealed class ZstdMatchFinder
         ZstdCompressionParameters.SizeTier.Le128K, Level).Strategy;
 
     /// <summary>Parameters in effect (Le128K informational view).</summary>
+    [SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Global",
+        Justification = "Public diagnostic view consumed by tests and external tools.")]
     public ZstdMatchParams Params { get; }
 
     /// <summary>
@@ -183,7 +189,7 @@ public sealed class ZstdMatchFinder
         var value = Read64Padded(src, pos);
         if (minMatch <= 4)
         {
-            return (uint)(((uint)value * Prime4Bytes) >> (32 - hashLog));
+            return (uint)value * Prime4Bytes >> (32 - hashLog);
         }
 
         if (minMatch == 5)

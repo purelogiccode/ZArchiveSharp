@@ -272,7 +272,7 @@ public static class ZstdDecompressor
     /// <summary>Decompresses concatenated zstd frames, returning the output.</summary>
     public static byte[] Decompress(byte[] src)
     {
-        return Decompress(src, 0, src?.Length ?? 0);
+        return Decompress(src, 0, src.Length);
     }
 
     /// <summary>
@@ -281,7 +281,7 @@ public static class ZstdDecompressor
     /// </summary>
     public static byte[] Decompress(byte[] src, ZstdDecoderOptions options)
     {
-        return Decompress(src, 0, src?.Length ?? 0, options);
+        return Decompress(src, 0, src.Length, options);
     }
 
     /// <summary>
@@ -499,7 +499,6 @@ public static class ZstdDecompressor
         // ZSTD_writeFrameHeader order). A frame carrying an ID requires the
         // same ID on the supplied dictionary (stock dictionary_wrong);
         // frames without an ID decode with any supplied dictionary active.
-        uint frameDictId = 0;
         if (dictFlag != 0)
         {
             var idSize = dictFlag switch
@@ -513,7 +512,7 @@ public static class ZstdDecompressor
                 throw new ZstdException("Truncated zstd frame header.");
             }
 
-            frameDictId = (uint)ReadUIntLe(src, pos, idSize);
+            var frameDictId = (uint)ReadUIntLe(src, pos, idSize);
             pos += idSize;
             if (dict is null)
             {
@@ -1265,12 +1264,12 @@ public static class ZstdDecompressor
         byte[] literals, ref int litPos, List<byte> output, int maxOut, int frameStart,
         int historyStart, ulong dictSize, ulong windowSize, uint litLen, uint matchLen, ulong dist)
     {
-        if (litPos + (long)litLen > literals.Length)
+        if (litPos + litLen > literals.Length)
         {
             throw new ZstdException("Literals over-consumed.");
         }
 
-        if (output.Count + (long)litLen + matchLen > maxOut)
+        if (output.Count + litLen + matchLen > maxOut)
         {
             throw new ZstdException("Block output exceeds maximum.");
         }

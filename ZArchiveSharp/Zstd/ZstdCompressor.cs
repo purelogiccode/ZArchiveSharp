@@ -226,7 +226,7 @@ public sealed class ZstdCompressor : IZarBlockCompressor
 
         // ZSTD_resetCCtx_internal: windowSize = MAX(1, MIN(1<<windowLog,
         // pledgedSrcSize)); blockSize = MIN(maxBlockSize, windowSize).
-        var windowSize = Math.Max(1L, Math.Min(1L << prm.WindowLog, (long)src.Length));
+        var windowSize = Math.Max(1L, Math.Min(1L << prm.WindowLog, src.Length));
         var blockMax = (int)Math.Min(MaxBlockSize, windowSize);
 
         var dst = ArrayPool<byte>.Shared.Rent(GetCompressBound(src.Length));

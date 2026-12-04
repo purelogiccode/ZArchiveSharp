@@ -359,7 +359,7 @@ public static class SeekableCli
                         return false;
                     }
 
-                    if (frameBytes < 1 || frameBytes > (ulong)SeekableOptions.MaxFrameSize)
+                    if (frameBytes < 1 || frameBytes > SeekableOptions.MaxFrameSize)
                     {
                         error = $"Invalid frame size '{args[i]}': expected 1-{SeekableOptions.MaxFrameSize}.";
                         return false;
@@ -1147,7 +1147,7 @@ public static class SeekableCli
             start = job.FromFrame.HasValue ? checked((int)job.FromFrame.Value) : 0;
             if (job.NumFrames.HasValue)
             {
-                var wide = (long)start + (job.NumFrames.Value - 1);
+                var wide = start + (job.NumFrames.Value - 1);
                 if (wide > int.MaxValue)
                 {
                     error("Error: frame range too large.");

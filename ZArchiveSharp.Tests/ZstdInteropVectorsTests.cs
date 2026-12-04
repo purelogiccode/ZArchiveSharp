@@ -80,7 +80,7 @@ public sealed class ZstdInteropVectorsTests
             frame.Add((byte)(v >> 8));
         }
 
-        var header = (uint)((content.Length << 3) | (0 << 1) | 1);
+        var header = (uint)((content.Length << 3) | 1);
         frame.Add((byte)(header & 0xFF));
         frame.Add((byte)((header >> 8) & 0xFF));
         frame.Add((byte)((header >> 16) & 0xFF));

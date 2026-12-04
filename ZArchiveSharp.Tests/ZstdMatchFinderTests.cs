@@ -37,7 +37,7 @@ public sealed class ZstdMatchFinderTests
         for (var i = 0; i < store.Count; i++)
         {
             var seq = store.Get(i);
-            Assert.True(litPos + (long)seq.LitLength <= literals.Length, $"Seq {i}: literal over-consumption.");
+            Assert.True(litPos + seq.LitLength <= literals.Length, $"Seq {i}: literal over-consumption.");
             for (uint k = 0; k < seq.LitLength; k++)
             {
                 output.Add(literals[litPos + (int)k]);

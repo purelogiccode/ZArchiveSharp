@@ -161,14 +161,14 @@ internal static class ZstdFast
             }
         }
 
-        var step = stepSize;
-        var nextStep = ip0 + StepIncrement;
-        var ip1 = 0;
-        var ip2 = 0;
-        var ip3 = 0;
-        var hash0 = 0u;
-        var hash1 = 0u;
-        var matchIdx = 0;
+        int step;
+        int nextStep;
+        int ip1;
+        int ip2;
+        int ip3;
+        uint hash0;
+        uint hash1;
+        int matchIdx;
 
         while (true)
         {

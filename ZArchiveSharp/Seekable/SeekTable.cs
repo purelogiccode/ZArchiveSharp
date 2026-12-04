@@ -102,7 +102,7 @@ public sealed class SeekTable
         }
 
         ParseIntegrity(integrity, out var numFrames, out var sizePerFrame);
-        return (((long)numFrames * sizePerFrame) + SkippableHeaderSize + IntegritySize, numFrames, sizePerFrame);
+        return ((numFrames * sizePerFrame) + SkippableHeaderSize + IntegritySize, numFrames, sizePerFrame);
     }
 
     /// <summary>
@@ -174,7 +174,7 @@ public sealed class SeekTable
         }
 
         ParseIntegrity(tableBytes.Slice(SkippableHeaderSize, IntegritySize), out var numFrames, out var sizePerFrame);
-        var tableSize = ((long)numFrames * sizePerFrame) + SkippableHeaderSize + IntegritySize;
+        var tableSize = (numFrames * sizePerFrame) + SkippableHeaderSize + IntegritySize;
         if ((long)ReadLe32(tableBytes, 4) + SkippableHeaderSize != tableSize)
         {
             throw new ZstdException("Corrupt seek table (size mismatch).");

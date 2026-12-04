@@ -1,35 +1,86 @@
-# What's New (unreleased)
+# What's New in v1.5.0
 
-**ZAR decode fuzzing and reader benchmarks.**
+**Release automation, .NET 11, decode fuzzing, and actionable diagnostics.**
 
-- **`ZArchiveSharp.Fuzz`** — a deterministic mutation fuzzer for the ZAR
+**Provenance:** `4296/4296` library tests green on **each** target runtime
+(`net8.0`, `net9.0`, `net10.0`, `net11.0`), `43/43` CLI battle tests, a
+20-second seeded fuzz smoke (3,212 mutations, zero failures), and a clean
+`jb inspectcode` warning pass. CI repeats the gate on Ubuntu, Windows and
+macOS with no native toolchain installed.
+
+## Highlights
+
+### .NET 11 and refreshed dependencies
+- Every project targets `net8.0`, `net9.0`, `net10.0` and `net11.0`;
+  `LangVersion` is 15.
+- `global.json` pins SDK `11.0.100` (the first installable .NET 11 SDK;
+  `setup-dotnet` does not apply `rollForward`).
+- Package bumps: XISOSharp 2.2.0, Serilog 4.4.1, Microsoft.NET.Test.Sdk
+  18.12.0, xunit.runner.visualstudio 4.0.1, coverlet.collector 10.1.1,
+  analyzers 3.0.344/5.0.1, SourceLink 11.0.100; benchmark-only
+  ZstdSharp.Port 0.9.1.
+- The benchmark project now targets `net11.0`.
+
+### ZAR decode fuzzing and reader benchmarks
+- **`ZArchiveSharp.Fuzz`** - a deterministic mutation fuzzer for the ZAR
   reader, mount API, entry streams and extractor. It starts from synthetic
   mixed, long-name and dictionary/checksum archives, mutates bytes and
   structure (bit flips, truncation, appends, zero/splice ranges, footer/tree
   patches), and fails on undocumented exceptions, hangs, overload
   disagreements or mismatched open-failure codes. CI runs a 120-second
   `fuzz-smoke` pass with a fixed seed.
-- **`ZarReaderBenchmarks`** — open (byte[]/stream/path), mount enumeration,
+- **`ZarReaderBenchmarks`** - open (byte[]/stream/path), mount enumeration,
   random single/cross-block and cold-cache reads, entry streams, and
   sequential vs parallel extraction. Baselines are recorded in
   `docs/benchmarks.md`.
-- **Hardening found by the fuzzer** — extraction now rejects entry names that
-  contain control characters (including NUL) as unsafe before any host path
-  API sees them, and `EnsureWithinRoot` maps an invalid host path to the
-  documented corrupt-archive `InvalidOperationException` instead of leaking
-  `ArgumentException`.
-- **Reports** — 16,385 seeded iterations with zero failures in a local
-  120-second run (fixed seed `20261107`).
-- **Actionable bug reports** — expected user, usage, input and environment
-  failures (invalid option values, too many paths, non-zstd input, existing
-  outputs, missing dictionaries, cancellation) are tagged and kept out of the
-  bug-report API. They stay visible on the console; only unexpected defects
-  are uploaded, so reports like the invalid `--level`/`Too many paths`/
-  `Bad zstd magic` entries no longer become issues.
-- **Release bundles by platform** — tagged releases attach `.tar.gz` bundles
-  for `linux-x64`/`linux-arm64`, `.dmg` disk images for `osx-x64`/
-  `osx-arm64`, and `.zip` bundles for `win-x64`/`win-arm64`, built from the
-  tested tag by CI and uploaded to the GitHub release automatically.
+
+### Hardening and diagnostics
+- Extraction rejects entry names containing control characters (including
+  NUL) as unsafe before any host path API sees them; `EnsureWithinRoot` maps
+  an invalid host path to the documented corrupt-archive
+  `InvalidOperationException` instead of leaking `ArgumentException`.
+- Expected user, usage, input and environment failures (invalid option
+  values, too many paths, non-zstd input, existing outputs, missing
+  dictionaries, cancellation) stay on the console but are no longer uploaded
+  to the bug-report API. Only unexpected defects are reported, so entries
+  like the invalid `--level`, `Too many paths` and `Bad zstd magic` reports
+  no longer become issues.
+- A full `jb inspectcode` warning pass is clean; redundant casts and
+  assignments, dead branches and nullable-contract mismatches were removed
+  without changing archive or zstd bytes.
+
+### Release bundles by platform
+Tagged releases now build the tested tag in CI and attach:
+
+- `.tar.gz` bundles for `linux-x64` and `linux-arm64`;
+- `.dmg` disk images for `osx-x64` and `osx-arm64`;
+- `.zip` bundles for `win-x64` and `win-arm64` (unchanged).
+
+The standalone bundles remain framework-dependent and target .NET 10 (they
+run on .NET 10 and 11). macOS bundles are unsigned; the CLI README documents
+the Gatekeeper quarantine workaround.
+
+### Repository security
+- `SECURITY.md` documents supported versions, private reporting, scope and
+  coordinated disclosure.
+- Dependabot alerts and security updates, secret scanning with push
+  protection, private vulnerability reporting, and CodeQL default setup
+  (C# + GitHub Actions, weekly) are enabled.
+- `AGENTS.md` documents build/test/release invariants for automated
+  contributors.
+
+## Upgrade notes
+
+- **No wire-format changes.** ZAR archives, zstd frames, seekable framing and
+  CLI exit codes are unchanged; recompiling is enough.
+- **Public API nullability only.** `ZArchiveReader.TryOpen` byte-array/stream
+  overloads and `LookUp` now annotate their null-tolerant parameters as
+  nullable; runtime behavior is unchanged.
+- **Bundle runtime:** standalone bundles target .NET 10; the global tool and
+  NuGet package select the best installed runtime from the multi-target
+  package.
+- **CI:** tag pushes publish NuGet packages and attach the platform bundles
+  to the GitHub release.
 
 # What's New in v1.4.0
 

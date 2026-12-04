@@ -6,7 +6,7 @@
 [![CI](https://github.com/purelogiccode/ZArchiveSharp/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/purelogiccode/ZArchiveSharp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![.NET Tool](https://img.shields.io/badge/dotnet%20tool-zar-512BD4.svg)](https://www.nuget.org/packages/ZArchiveSharp.Cli)
-[![.NET 8.0 | 9.0 | 10.0](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0-512BD4.svg)](https://dotnet.microsoft.com/download)
+[![.NET 8.0 | 9.0 | 10.0 | 11.0](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0%20%7C%2011.0-512BD4.svg)](https://dotnet.microsoft.com/download)
 [![AOT compatible](https://img.shields.io/badge/AOT-compatible-brightgreen.svg)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
 
 Command-line tool for creating and extracting ZArchive (`.zar`) files using [ZArchiveSharp](https://www.nuget.org/packages/ZArchiveSharp) — pack a directory, extract an archive, convert Xbox ISOs (XISO), or batch-process a folder in parallel.
@@ -16,8 +16,9 @@ A pure-C# port of the `zarchive.exe` contract (ZArchive 0.1.2): same arguments, 
 The global tool command is `zar`. Standalone release bundles
 (`release_<version>_<rid>.zip` on Windows, `.tar.gz` on Linux, `.dmg` on
 macOS) ship the same CLI as `ZArchiveSharp` (`ZArchiveSharp.exe` on Windows),
-are framework-dependent (matching .NET runtime required), and always print
-the name they were launched as in help and usage text - swap `zar` for
+are framework-dependent (the standalone bundles target .NET 10 and run on
+.NET 10 or 11), and always print the name they were launched as in help and
+usage text - swap `zar` for
 `ZArchiveSharp` in the examples when using those bundles. macOS bundles are
 not code-signed; if Gatekeeper quarantines a downloaded executable, clear it
 with `xattr -d com.apple.quarantine ZArchiveSharp`.

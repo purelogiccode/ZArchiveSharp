@@ -76,7 +76,7 @@ public sealed class Step1ParityTests
         // 64 KiB input: Le128K tier, levels 9-10 are lazy2 there
         // (at the Le16K tier they already resolve to btlazy2 — staged).
         var finder = new ZstdMatchFinder(level);
-        var store = new ZstdSequenceStore(65536);
+        var store = new ZstdSequenceStore();
         var rep = ZstdSeq.FreshRepeatOffsets();
         finder.FindMatches(new byte[65536], store, rep);
     }
@@ -89,7 +89,7 @@ public sealed class Step1ParityTests
     {
         // Step 3b: binary-tree and optimal-parsing strategies resolve and parse.
         var finder = new ZstdMatchFinder(level);
-        var store = new ZstdSequenceStore(65536);
+        var store = new ZstdSequenceStore();
         var rep = ZstdSeq.FreshRepeatOffsets();
         finder.FindMatches(new byte[65536], store, rep);
     }

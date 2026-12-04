@@ -15,7 +15,6 @@ public class ZarReaderBenchmarks
 {
     private const int BlockSize = ZArchiveCommon.CompressedBlockSize;
 
-    private string[] _names = null!;
     private string[] _paths = null!;
     private byte[] _archive = null!;
     private string _archivePath = null!;
@@ -26,7 +25,6 @@ public class ZarReaderBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        _names = ["text0.bin", "text1.bin", "random.bin", "hetero.bin", "multi.bin"];
         _paths = ["/dir/text0.bin", "/dir/text1.bin", "/dir/deep/random.bin", "/hetero.bin", "/multi.bin"];
         _archive = PackToArray();
         _archivePath = Path.Combine(Path.GetTempPath(), $"zarbench_{Guid.NewGuid():N}.zar");

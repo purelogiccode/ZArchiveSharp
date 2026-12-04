@@ -1005,8 +1005,7 @@ internal static class ZstdHuffmanEncoder
         var tableLog = optimalDepth
             ? OptimalTableLogDepth(count, maxSv, huffLog)
             : OptimalTableLog(srcLength, maxSv, huffLog);
-        var (table, maxBits) = BuildCTable(count, maxSv, tableLog);
-        huffLog = maxBits;
+        var (table, _) = BuildCTable(count, maxSv, tableLog);
 
         var hSize = WriteCTable(dst, dstOffset, dstCapacity, table);
         if (hSize <= 0)

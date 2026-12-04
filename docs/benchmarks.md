@@ -5,7 +5,7 @@ ZArchiveSharp ships a [BenchmarkDotNet](https://github.com/dotnet/BenchmarkDotNe
 ## Running
 
 ```bash
-dotnet run -c Release -f net10.0 --project ZArchiveSharp.Benchmarks
+dotnet run -c Release -f net11.0 --project ZArchiveSharp.Benchmarks
 ```
 
 BenchmarkDotNet prompts for a benchmark filter interactively; pass `--filter` to select directly:

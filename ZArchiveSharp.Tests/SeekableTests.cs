@@ -83,7 +83,7 @@ public sealed class SeekableTests
         var pos = 0;
         for (var i = 1; i <= splits && pos < input.Length; i++)
         {
-            var take = (int)Math.Min((input.Length - pos + (splits - i)) / (splits - i + 1), input.Length - pos);
+            var take = Math.Min((input.Length - pos + (splits - i)) / (splits - i + 1), input.Length - pos);
             writer.Write(new ReadOnlySpan<byte>(input, pos, take));
             pos += take;
         }
@@ -396,7 +396,7 @@ public sealed class SeekableTests
         var file = WriteAll(input, new SeekableOptions { Level = 3, FrameSize = 250 }).Finish();
 
         // A null table must not surface as NullReferenceException.
-        Assert.Throws<ArgumentNullException>(() => new SeekableReader(file, (SeekTable)null!));
+        Assert.Throws<ArgumentNullException>(() => new SeekableReader(file, null!));
 
         var reader = new SeekableReader(file);
         Assert.Throws<ArgumentOutOfRangeException>(() => reader.DecompressRange(-1, 1));

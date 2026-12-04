@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using BenchmarkDotNet.Attributes;
 using ZArchiveSharp.Zstd;
 
@@ -17,10 +18,14 @@ public class ZstdStreamBenchmarks
 
     /// <summary>Compression level under test (the ZAR hot-path levels).</summary>
     [Params(1, 6)]
+    [SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Global",
+        Justification = "BenchmarkDotNet sets [Params] properties through reflection.")]
     public int Level { get; set; }
 
     /// <summary>Pump chunk size in bytes (application read/write granularity).</summary>
     [Params(4096, 65536)]
+    [SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Global",
+        Justification = "BenchmarkDotNet sets [Params] properties through reflection.")]
     public int ChunkSize { get; set; }
 
     /// <summary>

@@ -701,8 +701,8 @@ internal static class ZstdFseEncoder
         }
 
         var tableLog = ct.TableLog;
-        var state1 = 1L << tableLog;
-        var state2 = 1L << tableLog;
+        long state1;
+        long state2;
 
         var ip = srcOffset + srcLength; // One past the end; moves backwards.
         var istart = srcOffset;

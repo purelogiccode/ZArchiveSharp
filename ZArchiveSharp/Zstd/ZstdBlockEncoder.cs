@@ -724,7 +724,7 @@ internal static class ZstdBlockEncoder
         {
             var seq = store.Get(i);
             var llCode = LLcode(seq.LitLength);
-            var mlBase = seq.MatchLength - (uint)ZstdSeq.MinMatch;
+            var mlBase = seq.MatchLength - ZstdSeq.MinMatch;
             var mlCode = MLcode(mlBase);
             var ofCode = BitOperations.Log2(seq.OffBase);
             if (ofCode >= 32)
@@ -944,7 +944,7 @@ internal static class ZstdBlockEncoder
         if (alphabet.Mode == SeqModeRle)
         {
             Ensure(dst, pos, end, 1);
-            dst[pos++] = rleSymbol;
+            dst[pos] = rleSymbol;
             return 1;
         }
 
@@ -959,7 +959,7 @@ internal static class ZstdBlockEncoder
         if (nbSeq < 128)
         {
             Ensure(dst, pos, end, 1);
-            dst[pos++] = (byte)nbSeq;
+            dst[pos] = (byte)nbSeq;
             return 1;
         }
 
@@ -967,14 +967,14 @@ internal static class ZstdBlockEncoder
         {
             Ensure(dst, pos, end, 2);
             dst[pos++] = (byte)(128 + (nbSeq >> 8));
-            dst[pos++] = (byte)(nbSeq & 0xFF);
+            dst[pos] = (byte)(nbSeq & 0xFF);
             return 2;
         }
 
         Ensure(dst, pos, end, 3);
         dst[pos++] = 255;
         dst[pos++] = (byte)((nbSeq - LongNbSeq) & 0xFF);
-        dst[pos++] = (byte)(((nbSeq - LongNbSeq) >> 8) & 0xFF);
+        dst[pos] = (byte)(((nbSeq - LongNbSeq) >> 8) & 0xFF);
         return 3;
     }
 

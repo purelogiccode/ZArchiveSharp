@@ -8,8 +8,8 @@ that is not guaranteed.
 
 | Version | Supported |
 |---------|-----------|
-| 1.4.x   | Yes       |
-| < 1.4   | No        |
+| 1.5.x   | Yes       |
+| < 1.5   | No        |
 
 The `ZArchiveSharp` library, the `ZArchiveSharp.Cli` (`zar`) tool, and the
 standalone release bundles are all covered by this policy.

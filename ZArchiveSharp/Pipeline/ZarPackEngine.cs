@@ -412,7 +412,7 @@ public static class ZarPackEngine
                 throw new InvalidOperationException($"Unable to extract file: {item.SrcPath}");
             }
 
-            if (blockWorkers > 1 && item.Size > (ulong)ZArchiveCommon.CompressedBlockSize &&
+            if (blockWorkers > 1 && item.Size > ZArchiveCommon.CompressedBlockSize &&
                 reader.TryGetFileRange(handle, out var fileOffset, out var fileSize) && fileSize == item.Size)
             {
                 ExtractFileParallel(reader, item, outPath, fileOffset, fileSize, blockWorkers,
@@ -505,16 +505,16 @@ public static class ZarPackEngine
             {
                 using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536))
                 {
-                    var block = globalOffset / (ulong)ZArchiveCommon.CompressedBlockSize;
-                    var skip = (int)(globalOffset % (ulong)ZArchiveCommon.CompressedBlockSize);
+                    var block = globalOffset / ZArchiveCommon.CompressedBlockSize;
+                    var skip = (int)(globalOffset % ZArchiveCommon.CompressedBlockSize);
                     var remaining = size;
                     ulong written = 0;
                     while (remaining > 0)
                     {
                         gate.WaitIfPaused(token);
                         token.ThrowIfCancellationRequested();
-                        var touched = ((ulong)skip + remaining + (ulong)ZArchiveCommon.CompressedBlockSize - 1) /
-                                      (ulong)ZArchiveCommon.CompressedBlockSize;
+                        var touched = ((ulong)skip + remaining + ZArchiveCommon.CompressedBlockSize - 1) /
+                                      ZArchiveCommon.CompressedBlockSize;
                         var wave = (int)Math.Min(touched, (ulong)waveSize);
                         var waveFirst = block;
                         Exception? failure = null;
@@ -551,7 +551,7 @@ public static class ZarPackEngine
                         {
                             var from = j == 0 ? skip : 0;
                             var take = (int)Math.Min(
-                                (ulong)ZArchiveCommon.CompressedBlockSize - (ulong)from, remaining);
+                                ZArchiveCommon.CompressedBlockSize - (ulong)from, remaining);
                             output.Write(slots[j], from, take);
                             remaining -= (ulong)take;
                             written += (ulong)take;
@@ -712,7 +712,7 @@ public static class ZarPackEngine
         {
             full = Path.GetFullPath(outPath);
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
         {
             // A crafted name table can carry NUL or other characters the host
             // path APIs reject. Treat it as a corrupt-archive input error, not

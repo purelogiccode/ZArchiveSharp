@@ -482,7 +482,7 @@ internal static class ZstdOpt
         }
 
         var llCode = ZstdBlockEncoder.LLcode(litLength);
-        return ((uint)ZstdBlockEncoder.LlExtraBits(llCode) * BitcostMultiplier)
+        return (ZstdBlockEncoder.LlExtraBits(llCode) * BitcostMultiplier)
                + o.LitLengthSumBasePrice
                - Weight(o.LitLengthFreq[llCode], optLevel);
     }
@@ -490,7 +490,7 @@ internal static class ZstdOpt
     private static uint GetMatchPrice(uint offBase, uint matchLength, OptStats o, int optLevel)
     {
         var offCode = (uint)Highbit32(offBase);
-        var mlBase = matchLength - (uint)ZstdSeq.MinMatch;
+        var mlBase = matchLength - ZstdSeq.MinMatch;
 
         if (o.Predef)
         {
@@ -507,7 +507,7 @@ internal static class ZstdOpt
             }
 
             var mlCode = ZstdBlockEncoder.MLcode(mlBase);
-            price += ((uint)ZstdBlockEncoder.MlExtraBits(mlCode) * BitcostMultiplier)
+            price += (ZstdBlockEncoder.MlExtraBits(mlCode) * BitcostMultiplier)
                      + (o.MatchLengthSumBasePrice - Weight(o.MatchLengthFreq[mlCode], optLevel));
             price += BitcostMultiplier / 5;
             return price;
@@ -533,7 +533,7 @@ internal static class ZstdOpt
         o.OffCodeFreq[offCode]++;
         o.OffCodeSum++;
 
-        var mlCode = ZstdBlockEncoder.MLcode(matchLength - (uint)ZstdSeq.MinMatch);
+        var mlCode = ZstdBlockEncoder.MLcode(matchLength - ZstdSeq.MinMatch);
         o.MatchLengthFreq[mlCode]++;
         o.MatchLengthSum++;
     }
@@ -895,8 +895,8 @@ internal static class ZstdOpt
 
         while (ip < ilimit)
         {
-            var cur = 0;
-            var lastPos = 0;
+            int cur;
+            int lastPos;
 
             // Find first match.
             {
@@ -933,7 +933,7 @@ internal static class ZstdOpt
                 }
 
                 // Set prices for first matches starting at position 0.
-                var pos = 0u;
+                uint pos;
                 for (pos = 1; pos < (uint)minMatch; pos++)
                 {
                     opt[(int)pos].Price = MaxPrice;

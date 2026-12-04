@@ -468,7 +468,7 @@ public sealed class ZstdSequenceStore
         var litPos = 0;
         for (var i = 0; i < startSeq; i++)
         {
-            litPos += (int)Get((int)i).LitLength;
+            litPos += (int)Get(i).LitLength;
         }
 
         var seqLits = new ReadOnlySpan<byte>(_literals, 0, LiteralLength);

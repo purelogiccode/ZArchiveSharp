@@ -117,7 +117,7 @@ public sealed class SeekableWriter
             {
                 var chunk = (int)Math.Min(
                     InputChunkSize - (_consumed % InputChunkSize), data.Length - pos);
-                var take = (int)Math.Min(chunk, MaxUncompressedFrameSize - _pendingLen);
+                var take = Math.Min(chunk, MaxUncompressedFrameSize - _pendingLen);
                 AppendPending(data.Slice(pos, take));
                 pos += take;
                 _consumed += take;

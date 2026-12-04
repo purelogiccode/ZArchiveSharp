@@ -63,20 +63,9 @@ internal static class ZstdBlockSplitter
             return BlockSizeMax;
         }
 
-        var splitLevel = 0; // preBlockSplitter_level default (ZSTD_CCtxParams_init memsets 0).
-        if (splitLevel == 1)
-        {
-            return BlockSizeMax;
-        }
-
-        if (splitLevel == 0)
-        {
-            splitLevel = SplitLevels[(int)strategy];
-        }
-        else
-        {
-            splitLevel -= 2;
-        }
+        // preBlockSplitter_level defaults to 0 (ZSTD_CCtxParams_init memsets 0),
+        // so the reference's "level == 1 means no split" branch is unreachable.
+        var splitLevel = SplitLevels[(int)strategy];
 
         return SplitBlock(src, ip, blockMax, splitLevel);
     }
@@ -185,7 +174,7 @@ internal static class ZstdBlockSplitter
         }
 
         var pair = BinaryPrimitives.ReadUInt16LittleEndian(src.Slice(pos, 2));
-        return unchecked((uint)(pair * 0x9E3779B9u) >> (32 - hashLog));
+        return unchecked((pair * 0x9E3779B9u) >> (32 - hashLog));
     }
 
     // recordFingerprint_generic over one 8 KiB slice. nbEvents uses the
@@ -646,7 +635,7 @@ internal static class ZstdBlockSplitter
 
         var tableLog = strategy >= ZstdStrategy.BtUltra
             ? ZstdHuffmanEncoder.OptimalTableLogDepth(count, maxSv, ZstdHuffmanEncoder.TableLogDefault)
-            : ZstdHuffmanEncoder.OptimalTableLog(litSize, maxSv, ZstdHuffmanEncoder.TableLogDefault);
+            : ZstdHuffmanEncoder.OptimalTableLog(litSize, maxSv);
         var (table, maxBits) = ZstdHuffmanEncoder.BuildCTable(count, maxSv, tableLog);
         _ = maxBits;
         var newCSize = ZstdHuffmanEncoder.EstimateCompressedSize(table, count, maxSv);
@@ -750,8 +739,7 @@ internal static class ZstdBlockSplitter
         if (type == ZstdBlockEncoder.SeqModeBasic)
         {
             var count = new uint[maxCode + 1];
-            var max = maxCode;
-            CountCodes(count, codes, nbSeq, ref max);
+            CountCodes(count, codes, nbSeq, out _);
             // Price the whole default distribution: the norm tables span
             // exactly [0, defaultMax], so the estimate is sized by the table,
             // not the observed max (observed codes past it ride the table
@@ -765,8 +753,7 @@ internal static class ZstdBlockSplitter
         else
         {
             var count = new uint[maxCode + 1];
-            var max = maxCode;
-            CountCodes(count, codes, nbSeq, ref max);
+            CountCodes(count, codes, nbSeq, out var max);
             bits = ZstdFseEncoder.FseBitCost(table!, count, max);
             if (bits == ulong.MaxValue)
             {
@@ -782,7 +769,7 @@ internal static class ZstdBlockSplitter
         return (long)(bits >> 3);
     }
 
-    private static void CountCodes(uint[] count, byte[] codes, int nbSeq, ref int max)
+    private static void CountCodes(uint[] count, byte[] codes, int nbSeq, out int max)
     {
         var observed = 0;
         for (var i = 0; i < nbSeq; i++)
