@@ -179,9 +179,10 @@ zar -- -odd-directory out.zar
 ```
 
 The CLI also ships as framework-dependent standalone bundles (per platform
-and architecture): the executable is `ZArchiveSharp` (`ZArchiveSharp.exe` on
-Windows), so replace `zar` with `ZArchiveSharp` in the examples above. Help
-and usage text always print the name it was launched as.
+and architecture; `.zip` on Windows, `.tar.gz` on Linux, `.dmg` on macOS).
+The executable is `ZArchiveSharp` (`ZArchiveSharp.exe` on Windows), so
+replace `zar` with `ZArchiveSharp` in the examples above. Help and usage text
+always print the name it was launched as.
 
 The CLI sends opt-out telemetry (anonymous usage stats, a background update
 check, and bug reports for unexpected defects; expected usage, input, and
@@ -232,6 +233,14 @@ Two known boundaries:
 - .NET 8.0, 9.0, or 10.0
 - No native dependencies
 
+## Security
+
+Please do not report vulnerabilities in public issues. Use GitHub private
+vulnerability reporting at
+[Security Advisories](https://github.com/purelogiccode/ZArchiveSharp/security/advisories/new)
+or follow [SECURITY.md](SECURITY.md) for the fallback contact, scope, and
+response targets.
+
 ## License
 
 **MIT** — see [LICENSE](LICENSE). ZArchiveSharp incorporates permissively
@@ -243,4 +252,5 @@ baselines); their notices are listed in
 
 Contributions are welcome (accepted under the MIT project license)! Please see
 the [issue tracker](https://github.com/purelogiccode/ZArchiveSharp/issues)
-for known issues and feature requests.
+for known issues and feature requests. Automated/AI contributors should read
+[AGENTS.md](AGENTS.md) first.

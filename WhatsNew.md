@@ -26,6 +26,10 @@
   bug-report API. They stay visible on the console; only unexpected defects
   are uploaded, so reports like the invalid `--level`/`Too many paths`/
   `Bad zstd magic` entries no longer become issues.
+- **Release bundles by platform** — tagged releases attach `.tar.gz` bundles
+  for `linux-x64`/`linux-arm64`, `.dmg` disk images for `osx-x64`/
+  `osx-arm64`, and `.zip` bundles for `win-x64`/`win-arm64`, built from the
+  tested tag by CI and uploaded to the GitHub release automatically.
 
 # What's New in v1.4.0
 

@@ -122,3 +122,127 @@ jobs:
         run: |
           dotnet nuget push ./artifacts/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
           dotnet nuget push ./artifacts/*.snupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  release-bundles:
+    name: release bundle (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    needs: [build-and-test, fuzz-smoke]
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+            format: tar.gz
+          - os: ubuntu-latest
+            rid: linux-arm64
+            format: tar.gz
+          - os: macos-latest
+            rid: osx-x64
+            format: dmg
+          - os: macos-latest
+            rid: osx-arm64
+            format: dmg
+          - os: windows-latest
+            rid: win-x64
+            format: zip
+          - os: windows-latest
+            rid: win-arm64
+            format: zip
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # MinVer reads the release tag; the default shallow checkout has none.
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # net10.0 keeps the framework-dependent bundles runnable on the .NET 10
+      # runtime (the previous release line's requirement); .NET 11 can run them
+      # too. Bump BUNDLE_TFM together with the documented runtime requirement.
+      - name: Publish and package (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          BUNDLE_TFM: net10.0
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          out="$RUNNER_TEMP/bundle/${{ matrix.rid }}"
+          rm -rf "$out"
+          dotnet publish ZArchiveSharp.Cli/ZArchiveSharp.Cli.csproj \
+            -c Release -f "$BUNDLE_TFM" -r "${{ matrix.rid }}" \
+            --self-contained false \
+            -p:PublishSingleFile=true \
+            -p:DebugType=None \
+            -p:GenerateDocumentationFile=false \
+            -o "$out"
+          cp "ZArchiveSharp.Cli/bin/Release/$BUNDLE_TFM/${{ matrix.rid }}/ZArchiveSharp.Cli.runtimeconfig.json" "$out/"
+          cp ZArchiveSharp.Cli/README.md LICENSE THIRD-PARTY-NOTICES.md "$out/"
+          chmod +x "$out/ZArchiveSharp"
+
+          if [ "${{ matrix.format }}" = "tar.gz" ]; then
+            tar -czf "release_${version}_${{ matrix.rid }}.tar.gz" -C "$out" \
+              ZArchiveSharp ZArchiveSharp.Cli.runtimeconfig.json README.md LICENSE THIRD-PARTY-NOTICES.md
+          else
+            hdiutil create -volname "ZArchiveSharp ${version} ${{ matrix.rid }}" \
+              -srcfolder "$out" -ov -format UDZO \
+              "release_${version}_${{ matrix.rid }}.dmg"
+          fi
+
+      - name: Publish and package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          BUNDLE_TFM: net10.0
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          $out = Join-Path $env:RUNNER_TEMP "bundle/${{ matrix.rid }}"
+          Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
+          dotnet publish ZArchiveSharp.Cli/ZArchiveSharp.Cli.csproj `
+            -c Release -f $env:BUNDLE_TFM -r ${{ matrix.rid }} `
+            --self-contained false `
+            -p:PublishSingleFile=true `
+            -p:DebugType=None `
+            -p:GenerateDocumentationFile=false `
+            -o $out
+          Copy-Item "ZArchiveSharp.Cli/bin/Release/$env:BUNDLE_TFM/${{ matrix.rid }}/ZArchiveSharp.Cli.runtimeconfig.json" $out
+          Copy-Item ZArchiveSharp.Cli/README.md, LICENSE, THIRD-PARTY-NOTICES.md $out
+          Compress-Archive -Path (Join-Path $out '*') -DestinationPath "release_${version}_${{ matrix.rid }}.zip"
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.rid }}
+          path: release_*.${{ matrix.format }}
+          if-no-files-found: error
+
+  attach-release-bundles:
+    name: Attach release bundles
+    runs-on: ubuntu-latest
+    needs: release-bundles
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download release bundles
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Attach bundles to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "$TAG" --generate-notes
+          fi
