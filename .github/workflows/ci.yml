@@ -6,6 +6,9 @@ on:
     tags: ['v*']
   pull_request:
     branches: [master, main]
+  # Allows re-running the full gate (and, on a tag ref, the release bundle
+  # jobs) without pushing an empty commit.
+  workflow_dispatch:
 
 permissions:
   contents: write
