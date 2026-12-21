@@ -17,11 +17,11 @@
              third-party baseline. Pinned to the version in the local NuGet cache
              so clean clones restore offline. Never add to ZArchiveSharp.csproj. -->
         <PackageReference Include="ZstdSharp.Port" Version="0.9.1" />
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.344">
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.359">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Roslynator.Analyzers" Version="5.0.1">
+        <PackageReference Include="Roslynator.Analyzers" Version="5.1.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>

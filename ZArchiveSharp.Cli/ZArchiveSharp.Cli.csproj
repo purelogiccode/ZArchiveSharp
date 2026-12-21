@@ -68,7 +68,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\ZArchiveSharp\ZArchiveSharp.csproj" />
-        <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" />
+        <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.1" />
         <!-- The NuGet package is Release-built and does not run MinVer in this
               session, so both cross-repo reference warts are gone: no version
               stamping cross-contamination (no MinVerSkip guard needed) and
@@ -76,7 +76,7 @@
               Packing with the no-build flag after a solution build also works
               again: the dependency resolves from the NuGet cache, not a
               Release build output path. -->
-        <PackageReference Include="XISOSharp" Version="2.2.0" Condition="'$(XisoSharpAvailable)' == 'true'" />
+        <PackageReference Include="XISOSharp" Version="2.3.0" Condition="'$(XisoSharpAvailable)' == 'true'" />
     </ItemGroup>
 
     <Target Name="WarnXisoSharpDisabled" BeforeTargets="BeforeBuild" Condition="'$(XisoSharpAvailable)' != 'true'">
@@ -159,13 +159,13 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Serilog" Version="4.4.1" />
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.344">
+        <PackageReference Include="Serilog" Version="4.4.2" />
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.359">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" Version="11.0.100" />
-        <PackageReference Include="Roslynator.Analyzers" Version="5.0.1">
+        <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" Version="11.0.101" />
+        <PackageReference Include="Roslynator.Analyzers" Version="5.1.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
